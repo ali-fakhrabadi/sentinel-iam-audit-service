@@ -10,6 +10,12 @@ The distribution mimics a busy SaaS tenant: 85 % INFO, 12 % WARN, 3 % CRITICAL;
 5,000 actors with a long tail; events spread over the last 60 days. The generator is
 seeded, so runs are reproducible. Rows are inserted directly (no outbox), because
 historical data must not trigger webhooks.
+
+``SEED_RECENT_EVENTS`` (default 0) adds a block of recent traffic shaped like the k6
+benchmark's events (``loadtest/k6/lib.js``: five actions, unpadded actor IDs, one
+producer) spread over the last ``SEED_RECENT_HOURS`` hours. Recent rows that differ from
+the history are what made PostgreSQL's default plans slow in the benchmark runs, so the
+query case study (``loadtest/case_study/``) seeds them on purpose.
 """
 
 from __future__ import annotations
@@ -18,6 +24,7 @@ import os
 import random
 import time
 import uuid
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from django.db import connection
@@ -27,6 +34,8 @@ from apps.accounts.models import ServiceAccount
 from apps.audit_logs.models import AuditEvent
 
 TOTAL = int(os.environ.get("SEED_EVENTS", "1000000"))
+RECENT = int(os.environ.get("SEED_RECENT_EVENTS", "0"))
+RECENT_HOURS = int(os.environ.get("SEED_RECENT_HOURS", "12"))
 BATCH = 10_000
 DAYS = 60
 rng = random.Random(20261026)  # reproducible test data
@@ -50,6 +59,14 @@ ACTIONS = [
 ]
 ACTION_WEIGHTS = [weight for *_, weight in ACTIONS]
 COUNTRIES = ["DE", "US", "NL", "GB", "FR", "SE", "SG", "JP", "BR", "CA"]
+# The k6 scenarios' event shape (loadtest/k6/lib.js, makeEvent).
+K6_ACTIONS = [
+    ("auth.login.succeeded", "iam.user"),
+    ("auth.login.failed", "iam.user"),
+    ("storage.object.read", "storage.object"),
+    ("storage.object.deleted", "storage.object"),
+    ("edr.process.blocked", "host"),
+]
 
 
 def producers() -> list[ServiceAccount]:
@@ -94,17 +111,49 @@ def event(now: datetime, accounts: list[ServiceAccount]) -> AuditEvent:
     )
 
 
+def recent_event(now: datetime, account: ServiceAccount, index: int) -> AuditEvent:
+    action, resource_type = K6_ACTIONS[index % len(K6_ACTIONS)]
+    roll = rng.random()
+    severity = "CRITICAL" if roll < 0.03 else "WARN" if roll < 0.15 else "INFO"
+    created_at = now - timedelta(seconds=rng.uniform(0, RECENT_HOURS * 3600))
+    return AuditEvent(
+        id=uuid.uuid4(),
+        action=action,
+        resource_type=resource_type,
+        resource_id=f"res-{rng.randrange(20000)}",
+        actor_id=f"user-{rng.randrange(5000)}",
+        ip_address=f"203.0.113.{rng.randint(1, 254)}",
+        user_agent="k6-loadtest",
+        severity=severity,
+        metadata={"country": "DE", "mfa": rng.random() < 0.8, "rule_id": f"R-{index % 100}"},
+        occurred_at=created_at,
+        received_at=created_at,
+        created_at=created_at,
+        producer_service_account=account,
+        idempotency_key=f"seed-k6-{index}",
+    )
+
+
+def insert(label: str, total: int, make: Callable[[int], AuditEvent]) -> None:
+    started = time.perf_counter()
+    inserted = 0
+    while inserted < total:
+        size = min(BATCH, total - inserted)
+        AuditEvent.objects.bulk_create([make(inserted + i) for i in range(size)])
+        inserted += size
+        if inserted % 100_000 == 0 or inserted == total:
+            print(f"{label}: {inserted:>9,} events  {time.perf_counter() - started:6.1f}s")
+
+
 def run() -> None:
     accounts = producers()
     now = timezone.now()
-    started = time.perf_counter()
-    inserted = 0
-    while inserted < TOTAL:
-        size = min(BATCH, TOTAL - inserted)
-        AuditEvent.objects.bulk_create([event(now, accounts) for _ in range(size)])
-        inserted += size
-        if inserted % 100_000 == 0 or inserted == TOTAL:
-            print(f"{inserted:>9,} events  {time.perf_counter() - started:6.1f}s")
+    insert("history", TOTAL, lambda _: event(now, accounts))
+    if RECENT:
+        k6_account, _ = ServiceAccount.objects.get_or_create(
+            name="bench-k6", defaults={"description": "Benchmark data producer"}
+        )
+        insert("recent", RECENT, lambda index: recent_event(now, k6_account, index))
     with connection.cursor() as cursor:
         cursor.execute("ANALYZE audit_logs_auditevent")
         cursor.execute("SELECT pg_size_pretty(pg_total_relation_size('audit_logs_auditevent'))")

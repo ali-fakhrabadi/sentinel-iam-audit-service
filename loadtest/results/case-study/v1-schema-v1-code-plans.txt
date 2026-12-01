@@ -1,0 +1,522 @@
+# v1-schema-v1-code (selector: v1, 2,700,000 rows)
+
+## Newest page: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.72..21.47 rows=51 width=2083) (actual time=0.069..0.180 rows=51 loops=1)
+  Buffers: shared hit=58
+  ->  Nested Loop Left Join  (cost=0.72..652840.76 rows=1604957 width=2083) (actual time=0.068..0.175 rows=51 loops=1)
+        Buffers: shared hit=58
+        ->  Nested Loop Left Join  (cost=0.58..400016.01 rows=1604957 width=932) (actual time=0.055..0.140 rows=51 loops=1)
+              Buffers: shared hit=58
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..360105.90 rows=1604957 width=221) (actual time=0.026..0.077 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Buffers: shared hit=56
+              ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=51)
+                    Cache Key: audit_logs_auditevent.producer_service_account_id
+                    Cache Mode: logical
+                    Hits: 50  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=2
+                    ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.021..0.021 rows=1 loops=1)
+                          Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                          Buffers: shared hit=2
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=51)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.450 ms
+Execution Time: 0.351 ms
+
+## Cursor page 5,000 rows deep: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND ("audit_logs_auditevent"."created_at" < '2026-12-01 20:55:01.496534+00:00'::timestamptz OR ("audit_logs_auditevent"."created_at" = '2026-12-01 20:55:01.496534+00:00'::timestamptz AND "audit_logs_auditevent"."id" < '948927d568c74805a52d12500dbca8ef'::uuid))) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.72..21.87 rows=51 width=2083) (actual time=5.618..5.739 rows=51 loops=1)
+  Buffers: shared hit=5117
+  ->  Nested Loop Left Join  (cost=0.72..664303.12 rows=1601805 width=2083) (actual time=5.617..5.733 rows=51 loops=1)
+        Buffers: shared hit=5117
+        ->  Nested Loop Left Join  (cost=0.58..411974.82 rows=1601805 width=932) (actual time=5.601..5.693 rows=51 loops=1)
+              Buffers: shared hit=5117
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..372143.07 rows=1601805 width=221) (actual time=5.546..5.609 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: ((created_at < '2026-12-01 20:55:01.496534+00'::timestamp with time zone) OR ((created_at = '2026-12-01 20:55:01.496534+00'::timestamp with time zone) AND (id < '948927d5-68c7-4805-a52d-12500dbca8ef'::uuid)))
+                    Rows Removed by Filter: 5001
+                    Buffers: shared hit=5115
+              ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=51)
+                    Cache Key: audit_logs_auditevent.producer_service_account_id
+                    Cache Mode: logical
+                    Hits: 50  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=2
+                    ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.042..0.042 rows=1 loops=1)
+                          Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                          Buffers: shared hit=2
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=51)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.589 ms
+Execution Time: 5.905 ms
+
+## Cursor at the end of the 30-day window: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND ("audit_logs_auditevent"."created_at" < '2026-11-01 21:04:02.372029+00:00'::timestamptz OR ("audit_logs_auditevent"."created_at" = '2026-11-01 21:04:02.372029+00:00'::timestamptz AND "audit_logs_auditevent"."id" < 'dc3af91747424211b30b430cf1b61c0b'::uuid))) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.72..39.18 rows=51 width=2083) (actual time=5784.694..5784.935 rows=50 loops=1)
+  Buffers: shared hit=1014356 read=606948
+  ->  Nested Loop Left Join  (cost=0.72..490898.68 rows=650946 width=2083) (actual time=5784.692..5784.928 rows=50 loops=1)
+        Buffers: shared hit=1014356 read=606948
+        ->  Nested Loop Left Join  (cost=0.58..388330.67 rows=650946 width=932) (actual time=5784.675..5784.887 rows=50 loops=1)
+              Buffers: shared hit=1014356 read=606948
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..372143.07 rows=650946 width=221) (actual time=5784.592..5784.766 rows=50 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: ((created_at < '2026-11-01 21:04:02.372029+00'::timestamp with time zone) OR ((created_at = '2026-11-01 21:04:02.372029+00'::timestamp with time zone) AND (id < 'dc3af917-4742-4211-b30b-430cf1b61c0b'::uuid)))
+                    Rows Removed by Filter: 1601144
+                    Buffers: shared hit=1014348 read=606946
+              ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.002..0.002 rows=1 loops=50)
+                    Cache Key: audit_logs_auditevent.producer_service_account_id
+                    Cache Mode: logical
+                    Hits: 45  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=8 read=2
+                    ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.014..0.014 rows=1 loops=5)
+                          Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                          Buffers: shared hit=8 read=2
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=50)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared read=8
+Planning Time: 1.019 ms
+Execution Time: 5785.157 ms
+
+## Time range: one hour, ten days ago: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-21 20:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-11-21 21:02:05.187708+00:00'::timestamptz) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.72..192.97 rows=51 width=2083) (actual time=0.085..0.249 rows=51 loops=1)
+  Buffers: shared hit=66
+  ->  Nested Loop Left Join  (cost=0.72..5722.83 rows=1518 width=2083) (actual time=0.084..0.243 rows=51 loops=1)
+        Buffers: shared hit=66
+        ->  Nested Loop Left Join  (cost=0.58..5439.70 rows=1518 width=932) (actual time=0.067..0.198 rows=51 loops=1)
+              Buffers: shared hit=66
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..5400.62 rows=1518 width=221) (actual time=0.037..0.111 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-21 20:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-11-21 21:02:05.187708+00'::timestamp with time zone))
+                    Buffers: shared hit=56
+              ->  Memoize  (cost=0.15..0.20 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=51)
+                    Cache Key: audit_logs_auditevent.producer_service_account_id
+                    Cache Mode: logical
+                    Hits: 46  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=10
+                    ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.19 rows=1 width=711) (actual time=0.005..0.005 rows=1 loops=5)
+                          Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                          Buffers: shared hit=10
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.19 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=51)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.493 ms
+Execution Time: 0.445 ms
+
+## Actor: busiest actor (only in older rows): statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."actor_id" = 'user-0001') ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=1.33..32.60 rows=51 width=2083) (actual time=0.235..0.490 rows=51 loops=1)
+  Buffers: shared hit=66
+  ->  Incremental Sort  (cost=1.33..446762.51 rows=728490 width=2083) (actual time=0.234..0.484 rows=51 loops=1)
+        Sort Key: audit_logs_auditevent.created_at DESC, audit_logs_auditevent.id DESC
+        Presorted Key: audit_logs_auditevent.created_at
+        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+        Buffers: shared hit=66
+        ->  Nested Loop Left Join  (cost=0.72..415060.49 rows=728490 width=2083) (actual time=0.080..0.265 rows=53 loops=1)
+              Buffers: shared hit=66
+              ->  Nested Loop Left Join  (cost=0.58..300279.30 rows=728490 width=932) (actual time=0.065..0.215 rows=53 loops=1)
+                    Buffers: shared hit=66
+                    ->  Index Scan Backward using audit_actor_created_idx on audit_logs_auditevent  (cost=0.43..282163.49 rows=728490 width=221) (actual time=0.039..0.122 rows=53 loops=1)
+                          Index Cond: (((actor_id)::text = 'user-0001'::text) AND (created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                          Buffers: shared hit=56
+                    ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=53)
+                          Cache Key: audit_logs_auditevent.producer_service_account_id
+                          Cache Mode: logical
+                          Hits: 48  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          Buffers: shared hit=10
+                          ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.005..0.005 rows=1 loops=5)
+                                Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                                Buffers: shared hit=10
+              ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=53)
+                    Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.741 ms
+Execution Time: 0.728 ms
+
+## Actor: active in recent rows (user-17): statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."actor_id" = 'user-17') ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=4.63..203.58 rows=51 width=2083) (actual time=0.250..0.317 rows=51 loops=1)
+  Buffers: shared hit=57
+  ->  Incremental Sort  (cost=4.63..336.20 rows=85 width=2083) (actual time=0.249..0.312 rows=51 loops=1)
+        Sort Key: audit_logs_auditevent.created_at DESC, audit_logs_auditevent.id DESC
+        Presorted Key: audit_logs_auditevent.created_at
+        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+        Buffers: shared hit=57
+        ->  Nested Loop Left Join  (cost=0.72..332.38 rows=85 width=2083) (actual time=0.098..0.231 rows=52 loops=1)
+              Buffers: shared hit=57
+              ->  Nested Loop Left Join  (cost=0.58..274.46 rows=85 width=932) (actual time=0.077..0.184 rows=52 loops=1)
+                    Buffers: shared hit=57
+                    ->  Index Scan Backward using audit_actor_created_idx on audit_logs_auditevent  (cost=0.43..267.37 rows=85 width=221) (actual time=0.044..0.107 rows=52 loops=1)
+                          Index Cond: (((actor_id)::text = 'user-17'::text) AND (created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                          Buffers: shared hit=55
+                    ->  Memoize  (cost=0.15..0.73 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=52)
+                          Cache Key: audit_logs_auditevent.producer_service_account_id
+                          Cache Mode: logical
+                          Hits: 51  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          Buffers: shared hit=2
+                          ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.72 rows=1 width=711) (actual time=0.023..0.023 rows=1 loops=1)
+                                Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                                Buffers: shared hit=2
+              ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.68 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=52)
+                    Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.623 ms
+Execution Time: 0.514 ms
+
+## Target: resource storage.bucket/bucket-42: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."resource_id" = 'bucket-42' AND "audit_logs_auditevent"."resource_type" = 'storage.bucket') ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=27.62..27.62 rows=1 width=2083) (actual time=0.045..0.046 rows=0 loops=1)
+  Buffers: shared hit=3
+  ->  Sort  (cost=27.62..27.62 rows=1 width=2083) (actual time=0.044..0.045 rows=0 loops=1)
+        Sort Key: audit_logs_auditevent.created_at DESC, audit_logs_auditevent.id DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=3
+        ->  Nested Loop Left Join  (cost=8.61..27.61 rows=1 width=2083) (actual time=0.034..0.035 rows=0 loops=1)
+              Buffers: shared hit=3
+              ->  Hash Right Join  (cost=8.47..19.30 rows=1 width=1372) (actual time=0.034..0.034 rows=0 loops=1)
+                    Hash Cond: (accounts_user.id = audit_logs_auditevent.producer_user_id)
+                    Buffers: shared hit=3
+                    ->  Seq Scan on accounts_user  (cost=0.00..10.60 rows=60 width=1151) (never executed)
+                    ->  Hash  (cost=8.46..8.46 rows=1 width=221) (actual time=0.021..0.021 rows=0 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                          Buffers: shared hit=3
+                          ->  Index Scan Backward using audit_resource_created_idx on audit_logs_auditevent  (cost=0.43..8.46 rows=1 width=221) (actual time=0.020..0.020 rows=0 loops=1)
+                                Index Cond: (((resource_type)::text = 'storage.bucket'::text) AND ((resource_id)::text = 'bucket-42'::text) AND (created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                                Buffers: shared hit=3
+              ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..8.16 rows=1 width=711) (never executed)
+                    Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.589 ms
+Execution Time: 0.196 ms
+
+## Action: auth.login.failed: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."action" = 'auth.login.failed') ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=3.09..124.55 rows=51 width=2083) (actual time=0.235..0.307 rows=51 loops=1)
+  Buffers: shared hit=57
+  ->  Incremental Sort  (cost=3.09..326827.43 rows=137224 width=2083) (actual time=0.234..0.303 rows=51 loops=1)
+        Sort Key: audit_logs_auditevent.created_at DESC, audit_logs_auditevent.id DESC
+        Presorted Key: audit_logs_auditevent.created_at
+        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+        Buffers: shared hit=57
+        ->  Nested Loop Left Join  (cost=0.72..320688.54 rows=137224 width=2083) (actual time=0.085..0.220 rows=52 loops=1)
+              Buffers: shared hit=57
+              ->  Nested Loop Left Join  (cost=0.58..299031.74 rows=137224 width=932) (actual time=0.071..0.180 rows=52 loops=1)
+                    Buffers: shared hit=57
+                    ->  Index Scan Backward using audit_action_created_idx on audit_logs_auditevent  (cost=0.43..295618.39 rows=137224 width=221) (actual time=0.042..0.110 rows=52 loops=1)
+                          Index Cond: (((action)::text = 'auth.login.failed'::text) AND (created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                          Buffers: shared hit=55
+                    ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=52)
+                          Cache Key: audit_logs_auditevent.producer_service_account_id
+                          Cache Mode: logical
+                          Hits: 51  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          Buffers: shared hit=2
+                          ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.020..0.020 rows=1 loops=1)
+                                Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                                Buffers: shared hit=2
+              ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=52)
+                    Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.822 ms
+Execution Time: 0.502 ms
+
+## Action: auth.token.refreshed (only in older rows): statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."action" = 'auth.token.refreshed') ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=2.19..77.65 rows=51 width=2083) (actual time=0.369..0.470 rows=51 loops=1)
+  Buffers: shared hit=65
+  ->  Incremental Sort  (cost=2.19..383824.90 rows=259415 width=2083) (actual time=0.367..0.462 rows=51 loops=1)
+        Sort Key: audit_logs_auditevent.created_at DESC, audit_logs_auditevent.id DESC
+        Presorted Key: audit_logs_auditevent.created_at
+        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+        Buffers: shared hit=65
+        ->  Nested Loop Left Join  (cost=0.72..372281.99 rows=259415 width=2083) (actual time=0.106..0.336 rows=52 loops=1)
+              Buffers: shared hit=65
+              ->  Nested Loop Left Join  (cost=0.58..331380.11 rows=259415 width=932) (actual time=0.083..0.272 rows=52 loops=1)
+                    Buffers: shared hit=65
+                    ->  Index Scan Backward using audit_action_created_idx on audit_logs_auditevent  (cost=0.43..324928.35 rows=259415 width=221) (actual time=0.047..0.133 rows=52 loops=1)
+                          Index Cond: (((action)::text = 'auth.token.refreshed'::text) AND (created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                          Buffers: shared hit=55
+                    ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.002..0.002 rows=1 loops=52)
+                          Cache Key: audit_logs_auditevent.producer_service_account_id
+                          Cache Mode: logical
+                          Hits: 47  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          Buffers: shared hit=10
+                          ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.006..0.006 rows=1 loops=5)
+                                Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                                Buffers: shared hit=10
+              ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.001..0.001 rows=0 loops=52)
+                    Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.893 ms
+Execution Time: 0.746 ms
+
+## Action prefix: auth.: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."action"::text LIKE 'auth.%') ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.72..29.48 rows=51 width=2083) (actual time=0.083..0.393 rows=51 loops=1)
+  Buffers: shared hit=148
+  ->  Nested Loop Left Join  (cost=0.72..538265.05 rows=954682 width=2083) (actual time=0.081..0.385 rows=51 loops=1)
+        Buffers: shared hit=148
+        ->  Nested Loop Left Join  (cost=0.58..387858.61 rows=954682 width=932) (actual time=0.065..0.332 rows=51 loops=1)
+              Buffers: shared hit=148
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..364118.29 rows=954682 width=221) (actual time=0.040..0.242 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: ((action)::text ~~ 'auth.%'::text)
+                    Rows Removed by Filter: 86
+                    Buffers: shared hit=142
+              ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=51)
+                    Cache Key: audit_logs_auditevent.producer_service_account_id
+                    Cache Mode: logical
+                    Hits: 48  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=6
+                    ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.008..0.008 rows=1 loops=3)
+                          Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                          Buffers: shared hit=6
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=51)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.699 ms
+Execution Time: 0.595 ms
+
+## Action prefix: admin. (rare, only in older rows): statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."action"::text LIKE 'admin.%') ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.71..1539.66 rows=51 width=2083) (actual time=0.382..182.599 rows=51 loops=1)
+  Buffers: shared hit=154348
+  ->  Nested Loop Left Join  (cost=0.71..368080.86 rows=12198 width=2083) (actual time=0.381..182.561 rows=51 loops=1)
+        Buffers: shared hit=154348
+        ->  Nested Loop Left Join  (cost=0.57..366115.65 rows=12198 width=932) (actual time=0.359..182.376 rows=51 loops=1)
+              Buffers: shared hit=154348
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..364118.29 rows=12198 width=221) (actual time=0.331..181.749 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: ((action)::text ~~ 'admin.%'::text)
+                    Rows Removed by Filter: 152343
+                    Buffers: shared hit=154246
+              ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.006..0.006 rows=1 loops=51)
+                    Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                    Buffers: shared hit=102
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.001..0.001 rows=0 loops=51)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.735 ms
+Execution Time: 182.811 ms
+
+## Severity: CRITICAL: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."severity" IN ('CRITICAL')) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=3.39..141.45 rows=51 width=2083) (actual time=0.375..0.614 rows=51 loops=1)
+  Buffers: shared hit=61
+  ->  Incremental Sort  (cost=3.39..103404.92 rows=38198 width=2083) (actual time=0.374..0.606 rows=51 loops=1)
+        Sort Key: audit_logs_auditevent.created_at DESC, audit_logs_auditevent.id DESC
+        Presorted Key: audit_logs_auditevent.created_at
+        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+        Buffers: shared hit=61
+        ->  Nested Loop Left Join  (cost=0.71..101688.77 rows=38198 width=2083) (actual time=0.143..0.482 rows=52 loops=1)
+              Buffers: shared hit=61
+              ->  Nested Loop Left Join  (cost=0.57..95628.57 rows=38198 width=932) (actual time=0.121..0.417 rows=52 loops=1)
+                    Buffers: shared hit=61
+                    ->  Index Scan Backward using audit_severity_created_idx on audit_logs_auditevent  (cost=0.42..94677.61 rows=38198 width=221) (actual time=0.078..0.222 rows=52 loops=1)
+                          Index Cond: (((severity)::text = 'CRITICAL'::text) AND (created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                          Buffers: shared hit=55
+                    ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=52)
+                          Cache Key: audit_logs_auditevent.producer_service_account_id
+                          Cache Mode: logical
+                          Hits: 49  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          Buffers: shared hit=6
+                          ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.012..0.012 rows=1 loops=3)
+                                Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                                Buffers: shared hit=6
+              ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=52)
+                    Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.665 ms
+Execution Time: 0.875 ms
+
+## Source IP: 203.0.113.77: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."ip_address" = '203.0.113.77'::inet) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.57..6441.48 rows=51 width=2083) (actual time=0.575..11.220 rows=51 loops=1)
+  Buffers: shared hit=10781
+  ->  Nested Loop Left Join  (cost=0.57..367258.66 rows=2908 width=2083) (actual time=0.574..11.211 rows=51 loops=1)
+        Join Filter: (audit_logs_auditevent.producer_user_id = accounts_user.id)
+        Buffers: shared hit=10781
+        ->  Nested Loop Left Join  (cost=0.57..364630.71 rows=2908 width=932) (actual time=0.555..11.165 rows=51 loops=1)
+              Buffers: shared hit=10781
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..364118.29 rows=2908 width=221) (actual time=0.516..11.008 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: (ip_address = '203.0.113.77'::inet)
+                    Rows Removed by Filter: 10492
+                    Buffers: shared hit=10679
+              ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.18 rows=1 width=711) (actual time=0.002..0.002 rows=1 loops=51)
+                    Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                    Buffers: shared hit=102
+        ->  Materialize  (cost=0.00..10.90 rows=60 width=1151) (actual time=0.000..0.000 rows=0 loops=51)
+              ->  Seq Scan on accounts_user  (cost=0.00..10.60 rows=60 width=1151) (actual time=0.006..0.006 rows=0 loops=1)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.678 ms
+Execution Time: 11.394 ms
+
+## Source IP with no events: 192.0.2.200: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."ip_address" = '192.0.2.200'::inet) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.57..6441.48 rows=51 width=2083) (actual time=5879.584..5879.587 rows=0 loops=1)
+  Buffers: shared hit=1014352 read=606942
+  ->  Nested Loop Left Join  (cost=0.57..367258.66 rows=2908 width=2083) (actual time=5879.582..5879.584 rows=0 loops=1)
+        Join Filter: (audit_logs_auditevent.producer_user_id = accounts_user.id)
+        Buffers: shared hit=1014352 read=606942
+        ->  Nested Loop Left Join  (cost=0.57..364630.71 rows=2908 width=932) (actual time=5879.582..5879.583 rows=0 loops=1)
+              Buffers: shared hit=1014352 read=606942
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..364118.29 rows=2908 width=221) (actual time=5879.581..5879.581 rows=0 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: (ip_address = '192.0.2.200'::inet)
+                    Rows Removed by Filter: 1601194
+                    Buffers: shared hit=1014352 read=606942
+              ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.18 rows=1 width=711) (never executed)
+                    Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+        ->  Materialize  (cost=0.00..10.90 rows=60 width=1151) (never executed)
+              ->  Seq Scan on accounts_user  (cost=0.00..10.60 rows=60 width=1151) (never executed)
+Planning:
+  Buffers: shared read=8
+Planning Time: 1.004 ms
+Execution Time: 5879.764 ms
+
+## Metadata: {"mfa": true} (common): statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."metadata" @> '{"mfa": true}'::jsonb) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.72..24.43 rows=51 width=2083) (actual time=0.078..0.257 rows=51 loops=1)
+  Buffers: shared hit=77
+  ->  Nested Loop Left Join  (cost=0.72..599326.32 rows=1289510 width=2083) (actual time=0.078..0.251 rows=51 loops=1)
+        Buffers: shared hit=77
+        ->  Nested Loop Left Join  (cost=0.58..396184.48 rows=1289510 width=932) (actual time=0.063..0.211 rows=51 loops=1)
+              Buffers: shared hit=77
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..364118.29 rows=1289510 width=221) (actual time=0.035..0.142 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: (metadata @> '{"mfa": true}'::jsonb)
+                    Rows Removed by Filter: 13
+                    Buffers: shared hit=69
+              ->  Memoize  (cost=0.15..0.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=51)
+                    Cache Key: audit_logs_auditevent.producer_service_account_id
+                    Cache Mode: logical
+                    Hits: 47  Misses: 4  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=8
+                    ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.16 rows=1 width=711) (actual time=0.006..0.006 rows=1 loops=4)
+                          Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                          Buffers: shared hit=8
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=51)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.676 ms
+Execution Time: 0.435 ms
+
+## Metadata: {"rule_id": "R-2518"} (rare): statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" LEFT OUTER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."metadata" @> '{"rule_id": "R-2518"}'::jsonb) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=920.76..920.89 rows=51 width=2083) (actual time=1.824..1.835 rows=51 loops=1)
+  Buffers: shared hit=495
+  ->  Sort  (cost=920.76..921.10 rows=136 width=2083) (actual time=1.822..1.828 rows=51 loops=1)
+        Sort Key: audit_logs_auditevent.created_at DESC, audit_logs_auditevent.id DESC
+        Sort Method: top-N heapsort  Memory: 68kB
+        Buffers: shared hit=495
+        ->  Hash Left Join  (cost=29.75..916.22 rows=136 width=2083) (actual time=0.376..1.490 rows=239 loops=1)
+              Hash Cond: (audit_logs_auditevent.producer_user_id = accounts_user.id)
+              Buffers: shared hit=495
+              ->  Nested Loop Left Join  (cost=18.40..904.52 rows=136 width=932) (actual time=0.357..1.406 rows=239 loops=1)
+                    Buffers: shared hit=495
+                    ->  Bitmap Heap Scan on audit_logs_auditevent  (cost=18.24..897.59 rows=136 width=221) (actual time=0.328..1.205 rows=239 loops=1)
+                          Recheck Cond: (metadata @> '{"rule_id": "R-2518"}'::jsonb)
+                          Filter: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                          Rows Removed by Filter: 242
+                          Heap Blocks: exact=481
+                          Buffers: shared hit=485
+                          ->  Bitmap Index Scan on audit_metadata_gin  (cost=0.00..18.21 rows=228 width=0) (actual time=0.239..0.239 rows=481 loops=1)
+                                Index Cond: (metadata @> '{"rule_id": "R-2518"}'::jsonb)
+                                Buffers: shared hit=4
+                    ->  Memoize  (cost=0.15..0.52 rows=1 width=711) (actual time=0.000..0.000 rows=1 loops=239)
+                          Cache Key: audit_logs_auditevent.producer_service_account_id
+                          Cache Mode: logical
+                          Hits: 234  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          Buffers: shared hit=10
+                          ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..0.51 rows=1 width=711) (actual time=0.005..0.005 rows=1 loops=5)
+                                Index Cond: (id = audit_logs_auditevent.producer_service_account_id)
+                                Buffers: shared hit=10
+              ->  Hash  (cost=10.60..10.60 rows=60 width=1151) (actual time=0.003..0.004 rows=0 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                    ->  Seq Scan on accounts_user  (cost=0.00..10.60 rows=60 width=1151) (actual time=0.003..0.003 rows=0 loops=1)
+Planning:
+  Buffers: shared hit=9
+Planning Time: 1.261 ms
+Execution Time: 2.131 ms
+
+## API key scope: smallest producer: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" INNER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."producer_service_account_id" = 'd8fa93c8d2354ed6ba81a5dfad297a1a'::uuid AND "audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.71..80.54 rows=51 width=2083) (actual time=0.332..7.830 rows=51 loops=1)
+  Buffers: shared hit=6635
+  ->  Nested Loop Left Join  (cost=0.71..408543.70 rows=261019 width=2083) (actual time=0.332..7.823 rows=51 loops=1)
+        Buffers: shared hit=6635
+        ->  Nested Loop  (cost=0.57..367389.19 rows=261019 width=932) (actual time=0.317..7.758 rows=51 loops=1)
+              Buffers: shared hit=6635
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..364118.29 rows=261019 width=221) (actual time=0.288..7.690 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: (producer_service_account_id = 'd8fa93c8-d235-4ed6-ba81-a5dfad297a1a'::uuid)
+                    Rows Removed by Filter: 6503
+                    Buffers: shared hit=6633
+              ->  Materialize  (cost=0.14..8.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=51)
+                    Buffers: shared hit=2
+                    ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..8.16 rows=1 width=711) (actual time=0.017..0.018 rows=1 loops=1)
+                          Index Cond: (id = 'd8fa93c8-d235-4ed6-ba81-a5dfad297a1a'::uuid)
+                          Buffers: shared hit=2
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=51)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.442 ms
+Execution Time: 8.026 ms
+
+## API key scope: largest producer: statement 1 of 1
+SELECT "audit_logs_auditevent"."id", "audit_logs_auditevent"."action", "audit_logs_auditevent"."resource_type", "audit_logs_auditevent"."resource_id", "audit_logs_auditevent"."actor_id", "audit_logs_auditevent"."ip_address", "audit_logs_auditevent"."user_agent", "audit_logs_auditevent"."severity", "audit_logs_auditevent"."metadata", "audit_logs_auditevent"."occurred_at", "audit_logs_auditevent"."received_at", "audit_logs_auditevent"."created_at", "audit_logs_auditevent"."producer_service_account_id", "audit_logs_auditevent"."producer_user_id", "audit_logs_auditevent"."idempotency_key", "accounts_serviceaccount"."id", "accounts_serviceaccount"."name", "accounts_serviceaccount"."description", "accounts_serviceaccount"."is_active", "accounts_serviceaccount"."created_by_id", "accounts_serviceaccount"."created_at", "accounts_serviceaccount"."updated_at", "accounts_user"."password", "accounts_user"."last_login", "accounts_user"."is_superuser", "accounts_user"."id", "accounts_user"."email", "accounts_user"."full_name", "accounts_user"."is_active", "accounts_user"."is_staff", "accounts_user"."date_joined", "accounts_user"."updated_at" FROM "audit_logs_auditevent" INNER JOIN "accounts_serviceaccount" ON ("audit_logs_auditevent"."producer_service_account_id" = "accounts_serviceaccount"."id") LEFT OUTER JOIN "accounts_user" ON ("audit_logs_auditevent"."producer_user_id" = "accounts_user"."id") WHERE ("audit_logs_auditevent"."producer_service_account_id" = '7e657a7d53824560b2baa29dcd0ec475'::uuid AND "audit_logs_auditevent"."created_at" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND "audit_logs_auditevent"."created_at" < '2026-12-01 21:02:05.187708+00:00'::timestamptz) ORDER BY "audit_logs_auditevent"."created_at" DESC, "audit_logs_auditevent"."id" DESC LIMIT 51
+
+Limit  (cost=0.71..70.53 rows=51 width=2083) (actual time=0.069..0.184 rows=51 loops=1)
+  Buffers: shared hit=58
+  ->  Nested Loop Left Join  (cost=0.71..415801.34 rows=303711 width=2083) (actual time=0.068..0.179 rows=51 loops=1)
+        Buffers: shared hit=58
+        ->  Nested Loop  (cost=0.57..367922.84 rows=303711 width=932) (actual time=0.052..0.142 rows=51 loops=1)
+              Buffers: shared hit=58
+              ->  Index Scan Backward using audit_created_id_idx on audit_logs_auditevent  (cost=0.43..364118.29 rows=303711 width=221) (actual time=0.026..0.094 rows=51 loops=1)
+                    Index Cond: ((created_at >= '2026-11-01 21:02:05.187708+00'::timestamp with time zone) AND (created_at < '2026-12-01 21:02:05.187708+00'::timestamp with time zone))
+                    Filter: (producer_service_account_id = '7e657a7d-5382-4560-b2ba-a29dcd0ec475'::uuid)
+                    Buffers: shared hit=56
+              ->  Materialize  (cost=0.14..8.17 rows=1 width=711) (actual time=0.001..0.001 rows=1 loops=51)
+                    Buffers: shared hit=2
+                    ->  Index Scan using accounts_serviceaccount_pkey on accounts_serviceaccount  (cost=0.14..8.16 rows=1 width=711) (actual time=0.016..0.016 rows=1 loops=1)
+                          Index Cond: (id = '7e657a7d-5382-4560-b2ba-a29dcd0ec475'::uuid)
+                          Buffers: shared hit=2
+        ->  Index Scan using accounts_user_pkey on accounts_user  (cost=0.14..0.16 rows=1 width=1151) (actual time=0.000..0.000 rows=0 loops=51)
+              Index Cond: (id = audit_logs_auditevent.producer_user_id)
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.482 ms
+Execution Time: 0.321 ms

@@ -1,0 +1,56 @@
+How long changing the collation of audit_logs_auditevent.action blocks the table
+================================================================================
+
+Measured on 2026-12-01 on the reference host (see environment.txt), on the dataset of a
+first full run of run_case_study.sh, before the final run whose results are in this folder.
+That run used a first version of migration 0004 (a plain Django AlterField); the experiments
+below then ran by hand in psql on the same database, which held 3,087,200 audit events at
+the time (the seeded 2,700,000 plus the rows the ingestion benchmarks had added).
+
+1. First version of migration 0004: AlterField(db_collation="C"), i.e.
+   ALTER TABLE audit_logs_auditevent ALTER COLUMN action TYPE varchar(128) COLLATE "C"
+   on 2,700,000 rows (before any ingestion run), from run.log of the first run:
+
+     migrate audit_logs 0004: 16.39 s
+
+   The ALTER rebuilds audit_action_created_id_idx and re-checks audit_action_format while
+   holding ACCESS EXCLUSIVE: reads and writes of the audit table wait for the whole time.
+
+2. Plain ALTER again (psql \timing), back to the default collation, 3,087,200 rows:
+
+     ALTER TABLE ... ALTER COLUMN action TYPE varchar(128) COLLATE "default"
+     Time: 20519.691 ms (00:20.520)
+
+3. Build the "C" index first, then change the collation:
+
+     CREATE INDEX CONCURRENTLY audit_action_c_tmp
+         ON audit_logs_auditevent (action COLLATE "C", created_at, id)
+     Time: 17952.532 ms (00:17.953)          -- does not block reads or writes
+     DROP INDEX CONCURRENTLY audit_action_created_id_idx
+     Time: 25.259 ms
+     ALTER INDEX audit_action_c_tmp RENAME TO audit_action_created_id_idx
+     Time: 3.947 ms
+     filenode of the index: 16885
+     ALTER TABLE ... ALTER COLUMN action TYPE varchar(128) COLLATE "C"
+     Time: 8265.641 ms (00:08.266)           -- ACCESS EXCLUSIVE
+     filenode of the index after the ALTER: 16885 (reused, not rebuilt)
+
+   The remaining 8.3 s is the re-check of the audit_action_format CHECK constraint.
+
+4. Same as 3, but the CHECK constraint is re-added NOT VALID in the same ALTER TABLE and
+   validated separately (after reverting with a plain ALTER, which took 20902.155 ms):
+
+     CREATE INDEX CONCURRENTLY ...                          Time: 18312.782 ms
+     DROP INDEX CONCURRENTLY ... ; ALTER INDEX ... RENAME   Time: 22.088 ms + 2.872 ms
+     ALTER TABLE audit_logs_auditevent
+         DROP CONSTRAINT audit_action_format,
+         ALTER COLUMN action TYPE varchar(128) COLLATE "C",
+         ADD CONSTRAINT audit_action_format CHECK (...) NOT VALID
+     Time: 14.055 ms                         -- ACCESS EXCLUSIVE
+     filenode of the index before and after: 16890 (reused)
+     ALTER TABLE audit_logs_auditevent VALIDATE CONSTRAINT audit_action_format
+     Time: 9636.646 ms (00:09.637)           -- SHARE UPDATE EXCLUSIVE: reads and writes continue
+     convalidated: t
+
+Approach 4 is what migration 0004 now does. Its timings in the final run are in run.log
+(timed_migrate.py prints every DDL statement with its duration).

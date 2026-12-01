@@ -1,0 +1,8 @@
+date: 2026-12-01T21:18:38Z
+host: 10 vCPU, 9 GiB RAM, Debian GNU/Linux 12 (bookworm)
+cpu: Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz
+postgres container limits: 2 vCPU / 1 GiB (docker-compose.yml defaults)
+postgres: 16.15, shared_buffers 256MB, work_mem 4MB, effective_cache_size 4GB, jit on
+collation: en_US.utf8
+audit events: 2700000
+seed: SEED_EVENTS=2200000 over 60 days, SEED_RECENT_EVENTS=500000 over the last 12 h

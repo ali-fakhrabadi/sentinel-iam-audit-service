@@ -1,0 +1,18 @@
+{
+  "reference_now": "2026-12-01T21:02:05.187708+00:00",
+  "deep_cursor": [
+    "2026-12-01T20:55:01.496534+00:00",
+    "948927d5-68c7-4805-a52d-12500dbca8ef"
+  ],
+  "last_page_cursor": [
+    "2026-11-01T21:04:02.372029+00:00",
+    "dc3af917-4742-4211-b30b-430cf1b61c0b"
+  ],
+  "rows_newer_than_last_page_cursor": 1601143,
+  "busiest_actor": "user-0001",
+  "busiest_actor_events": 1241325,
+  "smallest_producer": "d8fa93c8-d235-4ed6-ba81-a5dfad297a1a",
+  "smallest_producer_events": 438922,
+  "largest_producer": "7e657a7d-5382-4560-b2ba-a29dcd0ec475",
+  "largest_producer_events": 500000
+}

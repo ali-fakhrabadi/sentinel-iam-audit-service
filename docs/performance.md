@@ -159,16 +159,18 @@ The benchmark was run ten times during development, and the results fed back int
 
 ## Limitations
 
-* **Rare action prefixes.** The database collation (`en_US.utf8`) does not let a B-tree index
-  serve `LIKE 'prefix%'`. A prefix that fills the page from the newest 10,000 rows is fast
-  (`auth.`: 15 ms), but one that is rare there reads the whole window: `admin.`, 0.2 % of the
-  rows and absent from the newest 10,000, took 2.1 s. Declaring the `action` column with the
-  `C` collation would let the existing index serve prefixes.
+* **Rare action prefixes (fixed after this run).** With the database collation (`en_US.utf8`)
+  a B-tree index cannot serve `LIKE 'prefix%'`, so a prefix that was rare among the newest
+  10,000 rows read the whole window: `admin.`, 0.2 % of the rows and absent from the newest
+  10,000, took 2.1 s in this run. Migration 0004 declares `action` with the `C` collation, so
+  the existing action index now serves prefixes; the
+  [PostgreSQL case study](postgresql-performance-case-study.md#3-action-prefixes-the-c-collation-new-in-this-study)
+  measured the same query shape at 623 ms before and 52 ms after on its own dataset.
 * **Metadata values common only in older rows.** A metadata value that is frequent overall
   but missing from the newest 10,000 rows makes the second step read every match. For
   `{"mfa": true}` (80 % of the rows) that plan took 3.3 s; the API did not need it in this
   dataset because the first step filled the page.
-* Both cases grow with the number of rows in the window and are bounded by the 5-second
+* Such cases grow with the number of rows in the window and are bounded by the 5-second
   statement timeout, after which the API answers `503` without side effects. Combining them with
   an indexed filter or a shorter time window avoids them.
 * The dataset is synthetic: seeded history with long-tail actors, plus the events the benchmark

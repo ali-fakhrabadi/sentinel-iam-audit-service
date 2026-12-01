@@ -1,0 +1,34 @@
+{
+  "label": "ingest-v1-schema-2",
+  "finished_at": "2026-12-01T21:29:20.726878+00:00",
+  "requests": 300,
+  "events_per_request": 100,
+  "accepted_events": 30000,
+  "audit_table_indexes": 11,
+  "rows_before": 2831200,
+  "rows_after": 2863200,
+  "seconds": 17.684,
+  "events_per_second_one_client": 1696.5,
+  "request_ms": {
+    "p50": 56.139,
+    "p95": 69.277,
+    "mean": 57.68
+  },
+  "database_ms": {
+    "p50": 41.567,
+    "p95": 51.408,
+    "mean": 42.214
+  },
+  "statements_mean_ms": {
+    "commit": 8.934,
+    "insert audit_logs_auditevent": 27.909,
+    "insert audit_logs_outboxmessage": 2.339,
+    "select inserted ids": 3.032
+  },
+  "statements_p50_ms": {
+    "commit": 8.645,
+    "insert audit_logs_auditevent": 27.211,
+    "insert audit_logs_outboxmessage": 2.242,
+    "select inserted ids": 2.941
+  }
+}

@@ -29,8 +29,9 @@ shippers, CI pipelines, SIEM connectors).
   signatures with secret rotation, SSRF protection with DNS pinning, retries with backoff.
 - **Production packaging:** hash-locked dependencies, non-root read-only containers,
   segmented networks, a Helm chart tested on kind in CI, Prometheus metrics, JSON logs.
-- **Measured, not claimed:** [k6 benchmarks and query plans](docs/performance.md) with the
-  scripts to reproduce them.
+- **Measured, not claimed:** [k6 benchmarks and query plans](docs/performance.md) and a
+  [PostgreSQL case study](docs/postgresql-performance-case-study.md) with `EXPLAIN ANALYZE`
+  before and after every tuning step, with the scripts to reproduce them.
 
 ## Architecture
 
@@ -295,6 +296,11 @@ runs. The benchmarks also found and fixed real problems: a webhook dispatch floo
 that took seconds on unevenly distributed data, and dropped keep-alive connections. Full
 results, query plans, methodology and limitations: [docs/performance.md](docs/performance.md).
 
+The [PostgreSQL performance case study](docs/postgresql-performance-case-study.md) re-measures
+the same 18 API queries on one 2.7-million-row dataset under each schema and query version:
+the worst pages went from 5,850 ms to 0.51 ms (cursor at the end of the window) and from
+5,807 ms to 0.12 ms (an IP with no events), with identical results in every version.
+
 ## Deployment
 
 ### Docker Compose
@@ -377,10 +383,11 @@ publishes the image to GHCR from `main`.
   PostgreSQL superuser can disable triggers. Ship events to WORM storage if you need that.
 * Webhook delivery is at-least-once; receivers must de-duplicate on `X-Sentinel-Event-Id`.
 * `actor_id`, `ip_address` and `occurred_at` in ingested events are the producer's claims.
-* Two searches can still take seconds on large tables: an action prefix that is rare among
-  recent events, and a metadata value that is frequent only in older events
-  ([measured](docs/performance.md#limitations)). The 5-second statement timeout bounds them, and
-  a timeout returns `503`.
+* A metadata value (or an action prefix) that is frequent overall but missing from recent
+  events still makes a search read all its matches, which can take seconds on large tables
+  ([measured](docs/performance.md#limitations)). The 5-second statement timeout bounds it, and
+  a timeout returns `503`. Rare action prefixes no longer do: the action index serves them
+  ([case study](docs/postgresql-performance-case-study.md#3-action-prefixes-the-c-collation-new-in-this-study)).
 * The audit table is not partitioned yet; [docs/operations.md](docs/operations.md) explains
   when partitioning by month becomes worthwhile.
 * Rate limits use the Redis cache; behind a proxy set `API_TRUSTED_PROXY_COUNT` correctly, or

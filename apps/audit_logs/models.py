@@ -45,7 +45,14 @@ SEVERITY_RANK: dict[str, int] = {Severity.INFO: 0, Severity.WARN: 1, Severity.CR
 
 class AuditEvent(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    action = models.CharField(max_length=128, help_text="Dotted, lowercase, e.g. auth.login.failed")
+    # "C" collation: actions are ASCII (ACTION_PATTERN), and only with a "C" column can the
+    # B-tree index on action serve the action_prefix filter (LIKE 'prefix%') as a range scan
+    # as well as equality. Migration 0004 has the measurements.
+    action = models.CharField(
+        max_length=128,
+        db_collation="C",
+        help_text="Dotted, lowercase, e.g. auth.login.failed",
+    )
     resource_type = models.CharField(max_length=64, help_text="Dotted, lowercase, e.g. iam.user")
     # NULL (not provided) is deliberately distinct from "": partial indexes and the
     # idempotency constraints below rely on it, hence the DJ001 exceptions.

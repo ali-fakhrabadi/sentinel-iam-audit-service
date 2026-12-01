@@ -1,0 +1,233 @@
+2026-12-01T21:01:49Z start postgres and redis (project sentinel-casestudy)
+2026-12-01T21:01:55Z migrate to the first release's indexes (audit_logs 0002) and seed
+16 objects imported automatically (use -v 2 for details).
+
+history:   100,000 events    27.3s
+history:   200,000 events    54.3s
+history:   300,000 events    82.5s
+history:   400,000 events   109.5s
+history:   500,000 events   138.6s
+history:   600,000 events   167.0s
+history:   700,000 events   195.3s
+history:   800,000 events   222.9s
+history:   900,000 events   252.4s
+history: 1,000,000 events   281.9s
+history: 1,100,000 events   313.0s
+history: 1,200,000 events   347.0s
+history: 1,300,000 events   379.6s
+history: 1,400,000 events   417.3s
+history: 1,500,000 events   457.6s
+history: 1,600,000 events   502.5s
+history: 1,700,000 events   543.9s
+history: 1,800,000 events   599.3s
+history: 1,900,000 events   659.3s
+history: 2,000,000 events   722.6s
+history: 2,100,000 events   780.3s
+history: 2,200,000 events   844.0s
+recent:   100,000 events    30.9s
+recent:   200,000 events    58.7s
+recent:   300,000 events    87.3s
+recent:   400,000 events   115.1s
+recent:   500,000 events   143.6s
+table + indexes: 1448 MB
+16 objects imported automatically (use -v 2 for details).
+
+Operations to perform:
+  Target specific migration: 0002_append_only_guards, from audit_logs
+Running migrations:
+  No migrations to apply.
+migrate audit_logs 0002: 0.19 s
+2026-12-01T21:18:45Z queries: v1-schema-v1-code (v1 selector)
+16 objects imported automatically (use -v 2 for details).
+
+v1-schema-v1-code | Newest page                                                0.34 ms (1 stmt,   0.1s)
+v1-schema-v1-code | Cursor page 5,000 rows deep                                5.85 ms (1 stmt,   0.3s)
+v1-schema-v1-code | Cursor at the end of the 30-day window                  5850.31 ms (1 stmt,  86.0s)
+v1-schema-v1-code | Time range: one hour, ten days ago                         0.37 ms (1 stmt,   0.0s)
+v1-schema-v1-code | Actor: busiest actor (only in older rows)                  0.58 ms (1 stmt,   0.1s)
+v1-schema-v1-code | Actor: active in recent rows (user-17)                     0.48 ms (1 stmt,   0.1s)
+v1-schema-v1-code | Target: resource storage.bucket/bucket-42                  0.22 ms (1 stmt,   0.0s)
+v1-schema-v1-code | Action: auth.login.failed                                  0.62 ms (1 stmt,   0.1s)
+v1-schema-v1-code | Action: auth.token.refreshed (only in older rows)          0.54 ms (1 stmt,   0.1s)
+v1-schema-v1-code | Action prefix: auth.                                       0.58 ms (1 stmt,   0.1s)
+v1-schema-v1-code | Action prefix: admin. (rare, only in older rows)         164.94 ms (1 stmt,   2.4s)
+v1-schema-v1-code | Severity: CRITICAL                                         0.60 ms (1 stmt,   0.1s)
+v1-schema-v1-code | Source IP: 203.0.113.77                                   11.52 ms (1 stmt,   0.2s)
+v1-schema-v1-code | Source IP with no events: 192.0.2.200                   5806.63 ms (1 stmt,  75.0s)
+v1-schema-v1-code | Metadata: {"mfa": true} (common)                           0.46 ms (1 stmt,   0.1s)
+v1-schema-v1-code | Metadata: {"rule_id": "R-2518"} (rare)                     2.57 ms (1 stmt,   0.1s)
+v1-schema-v1-code | API key scope: smallest producer                           8.17 ms (1 stmt,   0.2s)
+v1-schema-v1-code | API key scope: largest producer                            0.30 ms (1 stmt,   0.1s)
+16 objects imported automatically (use -v 2 for details).
+
+Operations to perform:
+  Target specific migration: 0003_filter_indexes_cover_sort_key, from audit_logs
+Running migrations:
+  Applying audit_logs.0003_filter_indexes_cover_sort_key... OK
+migrate audit_logs 0003: 68.55 s
+       14750.6 ms  CREATE INDEX CONCURRENTLY "audit_actor_created_id_idx" ON "audit_logs_auditevent" ("actor_id", "created_at", "id") WHERE "actor_id" IS NOT NULL
+       16030.5 ms  CREATE INDEX CONCURRENTLY "audit_resource_created_id_idx" ON "audit_logs_auditevent" ("resource_type", "resource_id", "created_at", "id")
+       12598.6 ms  CREATE INDEX CONCURRENTLY "audit_action_created_id_idx" ON "audit_logs_auditevent" ("action", "created_at", "id")
+       11254.9 ms  CREATE INDEX CONCURRENTLY "audit_ip_created_id_idx" ON "audit_logs_auditevent" ("ip_address", "created_at", "id") WHERE "ip_address" IS NOT NULL
+       10777.1 ms  CREATE INDEX CONCURRENTLY "audit_producer_created_id_idx" ON "audit_logs_auditevent" ("producer_service_account_id", "created_at", "id") WHERE "produc
+        2576.9 ms  CREATE INDEX CONCURRENTLY "audit_severity_created_id_idx" ON "audit_logs_auditevent" ("severity", "created_at", "id") WHERE NOT ("severity" = 'INFO')
+          36.5 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_actor_created_idx"
+          27.9 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_resource_created_idx"
+          22.9 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_action_created_idx"
+          14.3 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_severity_created_idx"
+          10.7 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_logs_auditevent_producer_service_account_id_b29284cc"
+2026-12-01T21:22:54Z queries: v2-schema-v1-code (v1 selector)
+16 objects imported automatically (use -v 2 for details).
+
+v2-schema-v1-code | Newest page                                                0.29 ms (1 stmt,   0.1s)
+v2-schema-v1-code | Cursor page 5,000 rows deep                                6.20 ms (1 stmt,   0.2s)
+v2-schema-v1-code | Cursor at the end of the 30-day window                  5792.30 ms (1 stmt,  76.5s)
+v2-schema-v1-code | Time range: one hour, ten days ago                         0.31 ms (1 stmt,   0.1s)
+v2-schema-v1-code | Actor: busiest actor (only in older rows)                  0.34 ms (1 stmt,   0.1s)
+v2-schema-v1-code | Actor: active in recent rows (user-17)                     0.31 ms (1 stmt,   0.0s)
+v2-schema-v1-code | Target: resource storage.bucket/bucket-42                  0.20 ms (1 stmt,   0.0s)
+v2-schema-v1-code | Action: auth.login.failed                                  0.31 ms (1 stmt,   0.0s)
+v2-schema-v1-code | Action: auth.token.refreshed (only in older rows)          0.35 ms (1 stmt,   0.1s)
+v2-schema-v1-code | Action prefix: auth.                                       0.42 ms (1 stmt,   0.1s)
+v2-schema-v1-code | Action prefix: admin. (rare, only in older rows)         159.74 ms (1 stmt,   2.4s)
+v2-schema-v1-code | Severity: CRITICAL                                         0.36 ms (1 stmt,   0.1s)
+v2-schema-v1-code | Source IP: 203.0.113.77                                    0.59 ms (1 stmt,   0.1s)
+v2-schema-v1-code | Source IP with no events: 192.0.2.200                      0.21 ms (1 stmt,   0.0s)
+v2-schema-v1-code | Metadata: {"mfa": true} (common)                           0.49 ms (1 stmt,   0.1s)
+v2-schema-v1-code | Metadata: {"rule_id": "R-2518"} (rare)                     2.13 ms (1 stmt,   0.1s)
+v2-schema-v1-code | API key scope: smallest producer                           0.44 ms (1 stmt,   0.1s)
+v2-schema-v1-code | API key scope: largest producer                            0.55 ms (1 stmt,   0.0s)
+2026-12-01T21:24:21Z queries: v2-schema-current-code (current selector)
+16 objects imported automatically (use -v 2 for details).
+
+v2-schema-current-code | Newest page                                                0.49 ms (1 stmt,   0.1s)
+v2-schema-current-code | Cursor page 5,000 rows deep                                0.29 ms (1 stmt,   0.0s)
+v2-schema-current-code | Cursor at the end of the 30-day window                     0.59 ms (1 stmt,   0.1s)
+v2-schema-current-code | Time range: one hour, ten days ago                         0.36 ms (1 stmt,   0.0s)
+v2-schema-current-code | Actor: busiest actor (only in older rows)                  0.36 ms (1 stmt,   0.1s)
+v2-schema-current-code | Actor: active in recent rows (user-17)                     0.46 ms (1 stmt,   0.1s)
+v2-schema-current-code | Target: resource storage.bucket/bucket-42                  0.25 ms (1 stmt,   0.0s)
+v2-schema-current-code | Action: auth.login.failed                                  0.42 ms (1 stmt,   0.1s)
+v2-schema-current-code | Action: auth.token.refreshed (only in older rows)          0.35 ms (1 stmt,   0.1s)
+v2-schema-current-code | Action prefix: auth.                                       2.51 ms (2 stmt,   0.1s)
+v2-schema-current-code | Action prefix: admin. (rare, only in older rows)         623.30 ms (3 stmt,   9.4s)
+v2-schema-current-code | Severity: CRITICAL                                         0.32 ms (1 stmt,   0.0s)
+v2-schema-current-code | Source IP: 203.0.113.77                                    0.30 ms (1 stmt,   0.1s)
+v2-schema-current-code | Source IP with no events: 192.0.2.200                      0.13 ms (1 stmt,   0.0s)
+v2-schema-current-code | Metadata: {"mfa": true} (common)                           3.57 ms (2 stmt,   0.1s)
+v2-schema-current-code | Metadata: {"rule_id": "R-2518"} (rare)                     7.91 ms (3 stmt,   0.2s)
+v2-schema-current-code | API key scope: smallest producer                           0.49 ms (1 stmt,   0.1s)
+v2-schema-current-code | API key scope: largest producer                            0.41 ms (1 stmt,   0.0s)
+16 objects imported automatically (use -v 2 for details).
+
+Operations to perform:
+  Target specific migration: 0004_action_c_collation, from audit_logs
+Running migrations:
+  Applying audit_logs.0004_action_c_collation... OK
+migrate audit_logs 0004: 18.04 s
+       12146.1 ms  CREATE INDEX CONCURRENTLY IF NOT EXISTS "audit_action_c_created_id_idx" ON "audit_logs_auditevent" ("action" COLLATE "C", "created_at", "id")
+          31.8 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_action_created_id_idx"
+           2.9 ms  ALTER INDEX "audit_action_c_created_id_idx" RENAME TO "audit_action_created_id_idx"
+          21.4 ms  ALTER TABLE "audit_logs_auditevent" DROP CONSTRAINT "audit_action_format", ALTER COLUMN "action" TYPE varchar(128) COLLATE "C", ADD CONSTRAINT "audit_
+        5470.8 ms  ALTER TABLE "audit_logs_auditevent" VALIDATE CONSTRAINT "audit_action_format"
+2026-12-01T21:24:58Z queries: v3-schema-current-code (current selector)
+16 objects imported automatically (use -v 2 for details).
+
+v3-schema-current-code | Newest page                                                0.51 ms (1 stmt,   0.1s)
+v3-schema-current-code | Cursor page 5,000 rows deep                                0.40 ms (1 stmt,   0.1s)
+v3-schema-current-code | Cursor at the end of the 30-day window                     0.51 ms (1 stmt,   0.1s)
+v3-schema-current-code | Time range: one hour, ten days ago                         0.48 ms (1 stmt,   0.1s)
+v3-schema-current-code | Actor: busiest actor (only in older rows)                  0.33 ms (1 stmt,   0.1s)
+v3-schema-current-code | Actor: active in recent rows (user-17)                     0.35 ms (1 stmt,   0.1s)
+v3-schema-current-code | Target: resource storage.bucket/bucket-42                  0.26 ms (1 stmt,   0.0s)
+v3-schema-current-code | Action: auth.login.failed                                  0.33 ms (1 stmt,   0.1s)
+v3-schema-current-code | Action: auth.token.refreshed (only in older rows)          0.44 ms (1 stmt,   0.1s)
+v3-schema-current-code | Action prefix: auth.                                       2.89 ms (2 stmt,   0.1s)
+v3-schema-current-code | Action prefix: admin. (rare, only in older rows)          52.07 ms (3 stmt,   0.9s)
+v3-schema-current-code | Severity: CRITICAL                                         0.31 ms (1 stmt,   0.1s)
+v3-schema-current-code | Source IP: 203.0.113.77                                    0.44 ms (1 stmt,   0.1s)
+v3-schema-current-code | Source IP with no events: 192.0.2.200                      0.12 ms (1 stmt,   0.0s)
+v3-schema-current-code | Metadata: {"mfa": true} (common)                           2.73 ms (2 stmt,   0.1s)
+v3-schema-current-code | Metadata: {"rule_id": "R-2518"} (rare)                     8.65 ms (3 stmt,   0.2s)
+v3-schema-current-code | API key scope: smallest producer                           0.41 ms (1 stmt,   0.1s)
+v3-schema-current-code | API key scope: largest producer                            0.46 ms (1 stmt,   0.1s)
+2026-12-01T21:25:08Z ingest: ingest-v3-schema-1
+2026-12-01T21:25:39Z ingest: ingest-v3-schema-2
+2026-12-01T21:26:03Z ingest: ingest-v3-schema-3
+2026-12-01T21:26:27Z ingest: ingest-v3-schema-single-events (one event per request)
+16 objects imported automatically (use -v 2 for details).
+
+Operations to perform:
+  Target specific migration: 0002_append_only_guards, from audit_logs
+Running migrations:
+  Rendering model states... DONE
+  Unapplying audit_logs.0004_action_c_collation... OK
+  Unapplying audit_logs.0003_filter_indexes_cover_sort_key... OK
+migrate audit_logs 0002: 81.73 s
+       18233.5 ms  ALTER TABLE "audit_logs_auditevent" ALTER COLUMN "action" TYPE varchar(128) COLLATE "default"
+           5.3 ms  ALTER INDEX "audit_action_created_id_idx" RENAME TO "audit_action_c_created_id_idx"
+       15514.6 ms  CREATE INDEX CONCURRENTLY IF NOT EXISTS "audit_action_created_id_idx" ON "audit_logs_auditevent" ("action", "created_at", "id")
+          23.4 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_action_c_created_id_idx"
+        5623.9 ms  CREATE INDEX CONCURRENTLY IF NOT EXISTS "audit_logs_auditevent_producer_service_account_id_b29284cc" ON "audit_logs_auditevent" ("producer_service_acc
+        2488.0 ms  CREATE INDEX CONCURRENTLY "audit_severity_created_idx" ON "audit_logs_auditevent" ("severity", "created_at") WHERE NOT ("severity" = 'INFO')
+       12038.4 ms  CREATE INDEX CONCURRENTLY "audit_action_created_idx" ON "audit_logs_auditevent" ("action", "created_at")
+       15860.8 ms  CREATE INDEX CONCURRENTLY "audit_resource_created_idx" ON "audit_logs_auditevent" ("resource_type", "resource_id", "created_at")
+       11080.2 ms  CREATE INDEX CONCURRENTLY "audit_actor_created_idx" ON "audit_logs_auditevent" ("actor_id", "created_at") WHERE "actor_id" IS NOT NULL
+          22.4 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_severity_created_id_idx"
+          29.0 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_producer_created_id_idx"
+          29.0 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_ip_created_id_idx"
+          24.9 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_action_created_id_idx"
+          33.4 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_resource_created_id_idx"
+          28.7 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_actor_created_id_idx"
+2026-12-01T21:28:28Z ingest: ingest-v1-schema-1
+2026-12-01T21:28:58Z ingest: ingest-v1-schema-2
+2026-12-01T21:29:21Z ingest: ingest-v1-schema-3
+16 objects imported automatically (use -v 2 for details).
+
+Operations to perform:
+  Target specific migration: 0004_action_c_collation, from audit_logs
+Running migrations:
+  Applying audit_logs.0003_filter_indexes_cover_sort_key... OK
+  Applying audit_logs.0004_action_c_collation... OK
+migrate audit_logs 0004: 102.18 s
+       15241.3 ms  CREATE INDEX CONCURRENTLY "audit_actor_created_id_idx" ON "audit_logs_auditevent" ("actor_id", "created_at", "id") WHERE "actor_id" IS NOT NULL
+       19825.4 ms  CREATE INDEX CONCURRENTLY "audit_resource_created_id_idx" ON "audit_logs_auditevent" ("resource_type", "resource_id", "created_at", "id")
+       17816.0 ms  CREATE INDEX CONCURRENTLY "audit_action_created_id_idx" ON "audit_logs_auditevent" ("action", "created_at", "id")
+       11714.3 ms  CREATE INDEX CONCURRENTLY "audit_ip_created_id_idx" ON "audit_logs_auditevent" ("ip_address", "created_at", "id") WHERE "ip_address" IS NOT NULL
+       12739.2 ms  CREATE INDEX CONCURRENTLY "audit_producer_created_id_idx" ON "audit_logs_auditevent" ("producer_service_account_id", "created_at", "id") WHERE "produc
+        2980.5 ms  CREATE INDEX CONCURRENTLY "audit_severity_created_id_idx" ON "audit_logs_auditevent" ("severity", "created_at", "id") WHERE NOT ("severity" = 'INFO')
+          32.1 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_actor_created_idx"
+          24.7 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_resource_created_idx"
+          19.8 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_action_created_idx"
+          14.0 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_severity_created_idx"
+          14.5 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_logs_auditevent_producer_service_account_id_b29284cc"
+       15713.8 ms  CREATE INDEX CONCURRENTLY IF NOT EXISTS "audit_action_c_created_id_idx" ON "audit_logs_auditevent" ("action" COLLATE "C", "created_at", "id")
+          21.8 ms  DROP INDEX CONCURRENTLY IF EXISTS "audit_action_created_id_idx"
+           6.2 ms  ALTER INDEX "audit_action_c_created_id_idx" RENAME TO "audit_action_created_id_idx"
+          30.8 ms  ALTER TABLE "audit_logs_auditevent" DROP CONSTRAINT "audit_action_format", ALTER COLUMN "action" TYPE varchar(128) COLLATE "C", ADD CONSTRAINT "audit_
+        5524.5 ms  ALTER TABLE "audit_logs_auditevent" VALIDATE CONSTRAINT "audit_action_format"
+2026-12-01T21:31:32Z ingest: ingest-v3-schema-4
+2026-12-01T21:32:07Z ingest: ingest-v3-schema-5
+2026-12-01T21:32:32Z ingest: ingest-v3-schema-6
+2026-12-01T21:32:59Z restore the latest schema
+Operations to perform:
+  Apply all migrations: accounts, admin, audit_logs, auth, contenttypes, sessions, token_blacklist, webhooks
+Running migrations:
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying sessions.0001_initial... OK
+  Applying token_blacklist.0001_initial... OK
+  Applying token_blacklist.0002_outstandingtoken_jti_hex... OK
+  Applying token_blacklist.0003_auto_20171017_2007... OK
+  Applying token_blacklist.0004_auto_20171017_2013... OK
+  Applying token_blacklist.0005_remove_outstandingtoken_jti... OK
+  Applying token_blacklist.0006_auto_20171017_2113... OK
+  Applying token_blacklist.0007_auto_20171017_2214... OK
+  Applying token_blacklist.0008_migrate_to_bigautofield... OK
+  Applying token_blacklist.0010_fix_migrate_to_bigautofield... OK
+  Applying token_blacklist.0011_linearizes_history... OK
+  Applying token_blacklist.0012_alter_outstandingtoken_user... OK
+  Applying token_blacklist.0013_alter_blacklistedtoken_options_and_more... OK
+  Applying webhooks.0001_initial... OK
+2026-12-01T21:33:04Z done

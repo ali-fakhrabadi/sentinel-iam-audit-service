@@ -1,0 +1,847 @@
+{
+  "label": "v1-schema-v1-code",
+  "selector": "v1",
+  "repeats": 5,
+  "page_size": 50,
+  "dataset_rows": 2700000,
+  "window_rows": 1601194,
+  "schema": {
+    "heap_bytes": 650625024,
+    "total_bytes": 1518034944,
+    "action_collation": null,
+    "indexes": [
+      {
+        "name": "audit_action_created_idx",
+        "bytes": 171229184,
+        "definition": "CREATE INDEX audit_action_created_idx ON public.audit_logs_auditevent USING btree (action, created_at)"
+      },
+      {
+        "name": "audit_actor_created_idx",
+        "bytes": 137609216,
+        "definition": "CREATE INDEX audit_actor_created_idx ON public.audit_logs_auditevent USING btree (actor_id, created_at) WHERE (actor_id IS NOT NULL)"
+      },
+      {
+        "name": "audit_created_id_idx",
+        "bytes": 142688256,
+        "definition": "CREATE INDEX audit_created_id_idx ON public.audit_logs_auditevent USING btree (created_at, id)"
+      },
+      {
+        "name": "audit_idempotency_sa_unique",
+        "bytes": 43491328,
+        "definition": "CREATE UNIQUE INDEX audit_idempotency_sa_unique ON public.audit_logs_auditevent USING btree (producer_service_account_id, idempotency_key) WHERE ((idempotency_key IS NOT NULL) AND (producer_service_account_id IS NOT NULL))"
+      },
+      {
+        "name": "audit_idempotency_user_unique",
+        "bytes": 8192,
+        "definition": "CREATE UNIQUE INDEX audit_idempotency_user_unique ON public.audit_logs_auditevent USING btree (producer_user_id, idempotency_key) WHERE ((idempotency_key IS NOT NULL) AND (producer_user_id IS NOT NULL))"
+      },
+      {
+        "name": "audit_logs_auditevent_pkey",
+        "bytes": 112566272,
+        "definition": "CREATE UNIQUE INDEX audit_logs_auditevent_pkey ON public.audit_logs_auditevent USING btree (id)"
+      },
+      {
+        "name": "audit_logs_auditevent_producer_service_account_id_b29284cc",
+        "bytes": 17571840,
+        "definition": "CREATE INDEX audit_logs_auditevent_producer_service_account_id_b29284cc ON public.audit_logs_auditevent USING btree (producer_service_account_id)"
+      },
+      {
+        "name": "audit_logs_auditevent_producer_user_id_38567a4f",
+        "bytes": 17408000,
+        "definition": "CREATE INDEX audit_logs_auditevent_producer_user_id_38567a4f ON public.audit_logs_auditevent USING btree (producer_user_id)"
+      },
+      {
+        "name": "audit_metadata_gin",
+        "bytes": 22233088,
+        "definition": "CREATE INDEX audit_metadata_gin ON public.audit_logs_auditevent USING gin (metadata jsonb_path_ops)"
+      },
+      {
+        "name": "audit_resource_created_idx",
+        "bytes": 180469760,
+        "definition": "CREATE INDEX audit_resource_created_idx ON public.audit_logs_auditevent USING btree (resource_type, resource_id, created_at)"
+      },
+      {
+        "name": "audit_severity_created_idx",
+        "bytes": 21897216,
+        "definition": "CREATE INDEX audit_severity_created_idx ON public.audit_logs_auditevent USING btree (severity, created_at) WHERE (NOT ((severity)::text = 'INFO'::text))"
+      }
+    ],
+    "postgres": "PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit"
+  },
+  "cases": [
+    {
+      "name": "Newest page",
+      "page_rows": 50,
+      "page_hash": "f9750194be23fb08",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.397,
+            0.526,
+            0.336,
+            0.339,
+            0.289
+          ],
+          "planning_ms": [
+            0.644,
+            0.715,
+            0.633,
+            0.404,
+            0.393
+          ],
+          "execution_ms_median": 0.339,
+          "planning_ms_median": 0.633,
+          "wall_ms": [
+            4.037,
+            3.551,
+            3.64,
+            3.6,
+            3.655
+          ],
+          "wall_ms_median": 3.64,
+          "shared_hit_blocks": 58,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.339,
+      "planning_ms_total": 0.633,
+      "wall_ms_total": 3.64
+    },
+    {
+      "name": "Cursor page 5,000 rows deep",
+      "page_rows": 50,
+      "page_hash": "1a115b8ef9d97a39",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND (\"audit_logs_auditevent\".\"created_at\" < '2026-12-01 20:55:01.496534+00:00'::timestamptz OR (\"audit_logs_auditevent\".\"created_at\" = '2026-12-01 20:55:01.496534+00:00'::timestamptz AND \"audit_logs_auditevent\".\"id\" < '948927d568c74805a52d12500dbca8ef'::uuid))) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            6.328,
+            5.725,
+            5.768,
+            6.324,
+            5.853
+          ],
+          "planning_ms": [
+            0.737,
+            0.569,
+            0.582,
+            0.566,
+            0.612
+          ],
+          "execution_ms_median": 5.853,
+          "planning_ms_median": 0.582,
+          "wall_ms": [
+            10.01,
+            10.733,
+            9.508,
+            11.196,
+            13.513
+          ],
+          "wall_ms_median": 10.733,
+          "shared_hit_blocks": 5117,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 5.853,
+      "planning_ms_total": 0.582,
+      "wall_ms_total": 10.733
+    },
+    {
+      "name": "Cursor at the end of the 30-day window",
+      "page_rows": 50,
+      "page_hash": "815db918bd36caf0",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND (\"audit_logs_auditevent\".\"created_at\" < '2026-11-01 21:04:02.372029+00:00'::timestamptz OR (\"audit_logs_auditevent\".\"created_at\" = '2026-11-01 21:04:02.372029+00:00'::timestamptz AND \"audit_logs_auditevent\".\"id\" < 'dc3af91747424211b30b430cf1b61c0b'::uuid))) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            5799.723,
+            5627.615,
+            6150.75,
+            5884.035,
+            5850.308
+          ],
+          "planning_ms": [
+            0.73,
+            0.898,
+            0.702,
+            0.876,
+            0.852
+          ],
+          "execution_ms_median": 5850.308,
+          "planning_ms_median": 0.852,
+          "wall_ms": [
+            6341.615,
+            5897.822,
+            5921.194,
+            6176.536,
+            6252.985
+          ],
+          "wall_ms_median": 6176.536,
+          "shared_hit_blocks": 1014349,
+          "shared_read_blocks": 606955,
+          "rows": 50,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 5850.308,
+      "planning_ms_total": 0.852,
+      "wall_ms_total": 6176.536
+    },
+    {
+      "name": "Time range: one hour, ten days ago",
+      "page_rows": 50,
+      "page_hash": "a4fe3ea82a33f881",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-21 20:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-11-21 21:02:05.187708+00:00'::timestamptz) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.461,
+            0.367,
+            0.498,
+            0.311,
+            0.294
+          ],
+          "planning_ms": [
+            0.413,
+            0.4,
+            0.424,
+            0.341,
+            0.33
+          ],
+          "execution_ms_median": 0.367,
+          "planning_ms_median": 0.4,
+          "wall_ms": [
+            3.839,
+            3.503,
+            4.469,
+            5.06,
+            5.998
+          ],
+          "wall_ms_median": 4.469,
+          "shared_hit_blocks": 66,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.367,
+      "planning_ms_total": 0.4,
+      "wall_ms_total": 4.469
+    },
+    {
+      "name": "Actor: busiest actor (only in older rows)",
+      "page_rows": 50,
+      "page_hash": "cdfcf4397a831713",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"actor_id\" = 'user-0001') ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.792,
+            0.605,
+            0.577,
+            0.454,
+            0.542
+          ],
+          "planning_ms": [
+            0.935,
+            0.82,
+            0.592,
+            0.567,
+            0.872
+          ],
+          "execution_ms_median": 0.577,
+          "planning_ms_median": 0.82,
+          "wall_ms": [
+            5.842,
+            4.9,
+            4.447,
+            5.678,
+            5.421
+          ],
+          "wall_ms_median": 5.421,
+          "shared_hit_blocks": 66,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_actor_created_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.577,
+      "planning_ms_total": 0.82,
+      "wall_ms_total": 5.421
+    },
+    {
+      "name": "Actor: active in recent rows (user-17)",
+      "page_rows": 50,
+      "page_hash": "23bc4548f7f7c71e",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"actor_id\" = 'user-17') ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.455,
+            0.461,
+            0.485,
+            0.534,
+            0.677
+          ],
+          "planning_ms": [
+            0.673,
+            0.569,
+            0.889,
+            0.533,
+            0.782
+          ],
+          "execution_ms_median": 0.485,
+          "planning_ms_median": 0.673,
+          "wall_ms": [
+            6.262,
+            3.781,
+            4.234,
+            5.234,
+            7.582
+          ],
+          "wall_ms_median": 5.234,
+          "shared_hit_blocks": 57,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_actor_created_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.485,
+      "planning_ms_total": 0.673,
+      "wall_ms_total": 5.234
+    },
+    {
+      "name": "Target: resource storage.bucket/bucket-42",
+      "page_rows": 0,
+      "page_hash": "e3b0c44298fc1c14",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"resource_id\" = 'bucket-42' AND \"audit_logs_auditevent\".\"resource_type\" = 'storage.bucket') ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.225,
+            0.168,
+            0.221,
+            0.233,
+            0.209
+          ],
+          "planning_ms": [
+            0.591,
+            0.409,
+            0.462,
+            0.518,
+            0.49
+          ],
+          "execution_ms_median": 0.221,
+          "planning_ms_median": 0.49,
+          "wall_ms": [
+            1.798,
+            1.231,
+            1.341,
+            1.167,
+            1.062
+          ],
+          "wall_ms_median": 1.231,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0,
+          "rows": 0,
+          "access_paths": [
+            "Index Scan Backward audit_resource_created_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.221,
+      "planning_ms_total": 0.49,
+      "wall_ms_total": 1.231
+    },
+    {
+      "name": "Action: auth.login.failed",
+      "page_rows": 50,
+      "page_hash": "9abe3fb6dbd5d9d3",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"action\" = 'auth.login.failed') ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.646,
+            0.64,
+            0.617,
+            0.612,
+            0.604
+          ],
+          "planning_ms": [
+            0.878,
+            0.87,
+            0.841,
+            0.796,
+            0.786
+          ],
+          "execution_ms_median": 0.617,
+          "planning_ms_median": 0.841,
+          "wall_ms": [
+            4.885,
+            5.878,
+            5.721,
+            6.503,
+            7.016
+          ],
+          "wall_ms_median": 5.878,
+          "shared_hit_blocks": 57,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_action_created_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.617,
+      "planning_ms_total": 0.841,
+      "wall_ms_total": 5.878
+    },
+    {
+      "name": "Action: auth.token.refreshed (only in older rows)",
+      "page_rows": 50,
+      "page_hash": "0fe8985b5875fb79",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"action\" = 'auth.token.refreshed') ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.683,
+            0.559,
+            0.54,
+            0.479,
+            0.534
+          ],
+          "planning_ms": [
+            0.872,
+            0.787,
+            0.59,
+            0.786,
+            1.594
+          ],
+          "execution_ms_median": 0.54,
+          "planning_ms_median": 0.787,
+          "wall_ms": [
+            5.368,
+            7.955,
+            7.364,
+            6.43,
+            6.082
+          ],
+          "wall_ms_median": 6.43,
+          "shared_hit_blocks": 65,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_action_created_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.54,
+      "planning_ms_total": 0.787,
+      "wall_ms_total": 6.43
+    },
+    {
+      "name": "Action prefix: auth.",
+      "page_rows": 50,
+      "page_hash": "9cb5c57b923a028b",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"action\"::text LIKE 'auth.%') ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.493,
+            1.098,
+            0.577,
+            0.52,
+            0.752
+          ],
+          "planning_ms": [
+            0.699,
+            0.852,
+            0.666,
+            0.625,
+            0.934
+          ],
+          "execution_ms_median": 0.577,
+          "planning_ms_median": 0.699,
+          "wall_ms": [
+            5.608,
+            5.317,
+            4.491,
+            5.407,
+            4.758
+          ],
+          "wall_ms_median": 5.317,
+          "shared_hit_blocks": 148,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.577,
+      "planning_ms_total": 0.699,
+      "wall_ms_total": 5.317
+    },
+    {
+      "name": "Action prefix: admin. (rare, only in older rows)",
+      "page_rows": 50,
+      "page_hash": "8e78d34b31832bbb",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"action\"::text LIKE 'admin.%') ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            168.288,
+            173.893,
+            164.94,
+            155.231,
+            154.302
+          ],
+          "planning_ms": [
+            0.786,
+            0.723,
+            0.549,
+            0.656,
+            0.527
+          ],
+          "execution_ms_median": 164.94,
+          "planning_ms_median": 0.656,
+          "wall_ms": [
+            158.198,
+            188.509,
+            169.164,
+            199.504,
+            214.058
+          ],
+          "wall_ms_median": 188.509,
+          "shared_hit_blocks": 154348,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 164.94,
+      "planning_ms_total": 0.656,
+      "wall_ms_total": 188.509
+    },
+    {
+      "name": "Severity: CRITICAL",
+      "page_rows": 50,
+      "page_hash": "a4117439972fe66c",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"severity\" IN ('CRITICAL')) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.602,
+            0.573,
+            0.449,
+            0.651,
+            0.661
+          ],
+          "planning_ms": [
+            0.757,
+            0.76,
+            0.651,
+            0.813,
+            0.787
+          ],
+          "execution_ms_median": 0.602,
+          "planning_ms_median": 0.76,
+          "wall_ms": [
+            6.051,
+            4.207,
+            3.777,
+            4.45,
+            4.244
+          ],
+          "wall_ms_median": 4.244,
+          "shared_hit_blocks": 61,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_severity_created_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.602,
+      "planning_ms_total": 0.76,
+      "wall_ms_total": 4.244
+    },
+    {
+      "name": "Source IP: 203.0.113.77",
+      "page_rows": 50,
+      "page_hash": "6aabfc39d3beb993",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"ip_address\" = '203.0.113.77'::inet) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            11.521,
+            12.325,
+            10.822,
+            10.527,
+            11.658
+          ],
+          "planning_ms": [
+            0.714,
+            0.672,
+            0.507,
+            0.544,
+            0.55
+          ],
+          "execution_ms_median": 11.521,
+          "planning_ms_median": 0.55,
+          "wall_ms": [
+            19.063,
+            16.47,
+            17.768,
+            18.932,
+            19.666
+          ],
+          "wall_ms_median": 18.932,
+          "shared_hit_blocks": 10781,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 11.521,
+      "planning_ms_total": 0.55,
+      "wall_ms_total": 18.932
+    },
+    {
+      "name": "Source IP with no events: 192.0.2.200",
+      "page_rows": 0,
+      "page_hash": "e3b0c44298fc1c14",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"ip_address\" = '192.0.2.200'::inet) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            5596.876,
+            5806.631,
+            6080.645,
+            5740.444,
+            5993.755
+          ],
+          "planning_ms": [
+            0.643,
+            0.616,
+            0.723,
+            0.669,
+            1.037
+          ],
+          "execution_ms_median": 5806.631,
+          "planning_ms_median": 0.669,
+          "wall_ms": [
+            5828.724,
+            5501.393,
+            6106.538,
+            5783.407,
+            5528.835
+          ],
+          "wall_ms_median": 5783.407,
+          "shared_hit_blocks": 1014343,
+          "shared_read_blocks": 606951,
+          "rows": 0,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 5806.631,
+      "planning_ms_total": 0.669,
+      "wall_ms_total": 5783.407
+    },
+    {
+      "name": "Metadata: {\"mfa\": true} (common)",
+      "page_rows": 50,
+      "page_hash": "95b8fc8009a8223f",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"metadata\" @> '{\"mfa\": true}'::jsonb) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.487,
+            0.463,
+            0.346,
+            0.357,
+            0.519
+          ],
+          "planning_ms": [
+            0.79,
+            0.589,
+            0.536,
+            0.51,
+            0.566
+          ],
+          "execution_ms_median": 0.463,
+          "planning_ms_median": 0.566,
+          "wall_ms": [
+            7.216,
+            6.451,
+            4.794,
+            3.831,
+            4.072
+          ],
+          "wall_ms_median": 4.794,
+          "shared_hit_blocks": 77,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.463,
+      "planning_ms_total": 0.566,
+      "wall_ms_total": 4.794
+    },
+    {
+      "name": "Metadata: {\"rule_id\": \"R-2518\"} (rare)",
+      "page_rows": 50,
+      "page_hash": "cc16f056d4356173",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" LEFT OUTER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"metadata\" @> '{\"rule_id\": \"R-2518\"}'::jsonb) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            2.664,
+            2.95,
+            2.571,
+            2.264,
+            2.431
+          ],
+          "planning_ms": [
+            0.97,
+            0.853,
+            0.737,
+            0.672,
+            0.945
+          ],
+          "execution_ms_median": 2.571,
+          "planning_ms_median": 0.853,
+          "wall_ms": [
+            7.651,
+            7.59,
+            5.729,
+            6.7,
+            9.538
+          ],
+          "wall_ms_median": 7.59,
+          "shared_hit_blocks": 495,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Bitmap Index Scan audit_metadata_gin"
+          ]
+        }
+      ],
+      "execution_ms_total": 2.571,
+      "planning_ms_total": 0.853,
+      "wall_ms_total": 7.59
+    },
+    {
+      "name": "API key scope: smallest producer",
+      "page_rows": 50,
+      "page_hash": "97397b2710be8429",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" INNER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"producer_service_account_id\" = 'd8fa93c8d2354ed6ba81a5dfad297a1a'::uuid AND \"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            7.699,
+            8.391,
+            7.653,
+            8.759,
+            8.168
+          ],
+          "planning_ms": [
+            0.421,
+            0.488,
+            0.406,
+            0.569,
+            0.494
+          ],
+          "execution_ms_median": 8.168,
+          "planning_ms_median": 0.488,
+          "wall_ms": [
+            13.13,
+            14.405,
+            15.031,
+            13.292,
+            13.781
+          ],
+          "wall_ms_median": 13.781,
+          "shared_hit_blocks": 6635,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 8.168,
+      "planning_ms_total": 0.488,
+      "wall_ms_total": 13.781
+    },
+    {
+      "name": "API key scope: largest producer",
+      "page_rows": 50,
+      "page_hash": "f9750194be23fb08",
+      "statements": [
+        {
+          "sql": "SELECT \"audit_logs_auditevent\".\"id\", \"audit_logs_auditevent\".\"action\", \"audit_logs_auditevent\".\"resource_type\", \"audit_logs_auditevent\".\"resource_id\", \"audit_logs_auditevent\".\"actor_id\", \"audit_logs_auditevent\".\"ip_address\", \"audit_logs_auditevent\".\"user_agent\", \"audit_logs_auditevent\".\"severity\", \"audit_logs_auditevent\".\"metadata\", \"audit_logs_auditevent\".\"occurred_at\", \"audit_logs_auditevent\".\"received_at\", \"audit_logs_auditevent\".\"created_at\", \"audit_logs_auditevent\".\"producer_service_account_id\", \"audit_logs_auditevent\".\"producer_user_id\", \"audit_logs_auditevent\".\"idempotency_key\", \"accounts_serviceaccount\".\"id\", \"accounts_serviceaccount\".\"name\", \"accounts_serviceaccount\".\"description\", \"accounts_serviceaccount\".\"is_active\", \"accounts_serviceaccount\".\"created_by_id\", \"accounts_serviceaccount\".\"created_at\", \"accounts_serviceaccount\".\"updated_at\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"id\", \"accounts_user\".\"email\", \"accounts_user\".\"full_name\", \"accounts_user\".\"is_active\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"updated_at\" FROM \"audit_logs_auditevent\" INNER JOIN \"accounts_serviceaccount\" ON (\"audit_logs_auditevent\".\"producer_service_account_id\" = \"accounts_serviceaccount\".\"id\") LEFT OUTER JOIN \"accounts_user\" ON (\"audit_logs_auditevent\".\"producer_user_id\" = \"accounts_user\".\"id\") WHERE (\"audit_logs_auditevent\".\"producer_service_account_id\" = '7e657a7d53824560b2baa29dcd0ec475'::uuid AND \"audit_logs_auditevent\".\"created_at\" >= '2026-11-01 21:02:05.187708+00:00'::timestamptz AND \"audit_logs_auditevent\".\"created_at\" < '2026-12-01 21:02:05.187708+00:00'::timestamptz) ORDER BY \"audit_logs_auditevent\".\"created_at\" DESC, \"audit_logs_auditevent\".\"id\" DESC LIMIT 51",
+          "execution_ms": [
+            0.526,
+            0.297,
+            0.272,
+            0.287,
+            0.349
+          ],
+          "planning_ms": [
+            0.491,
+            0.381,
+            0.373,
+            0.478,
+            0.36
+          ],
+          "execution_ms_median": 0.297,
+          "planning_ms_median": 0.381,
+          "wall_ms": [
+            5.59,
+            4.646,
+            4.905,
+            5.042,
+            4.074
+          ],
+          "wall_ms_median": 4.905,
+          "shared_hit_blocks": 58,
+          "shared_read_blocks": 0,
+          "rows": 51,
+          "access_paths": [
+            "Index Scan Backward audit_created_id_idx"
+          ]
+        }
+      ],
+      "execution_ms_total": 0.297,
+      "planning_ms_total": 0.381,
+      "wall_ms_total": 4.905
+    }
+  ]
+}
