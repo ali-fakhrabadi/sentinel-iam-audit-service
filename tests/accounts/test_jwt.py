@@ -5,11 +5,15 @@ import json
 from collections.abc import Callable
 from datetime import timedelta
 
+import jwt
 import pytest
 import time_machine
+from django.conf import settings
 from django.utils import timezone
+from pytest_django import Settings
 from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from apps.accounts.models import User
 from tests.factories import DEFAULT_PASSWORD
@@ -233,3 +237,67 @@ def test_login_is_rate_limited(
     statuses = [api_client.post(TOKEN_URL, attempt, format="json").status_code for _ in range(4)]
 
     assert statuses == [401, 401, 401, 429]
+
+
+def _forged(user: User, **claims: object) -> str:
+    """An access token signed with the real key but with chosen claims."""
+    token = AccessToken.for_user(user)
+    payload = {**token.payload, **claims}
+    payload = {key: value for key, value in payload.items() if value is not None}
+    return jwt.encode(payload, str(settings.SIMPLE_JWT["SIGNING_KEY"]), algorithm="HS256")
+
+
+@pytest.mark.parametrize("audience", ["another-service", None])
+def test_tokens_for_another_audience_are_rejected(
+    make_user: Callable[..., User], audience: str | None
+) -> None:
+    # Security review F-07 (ASVS 9.2.3): a token signed with the same key but meant for
+    # another audience, or for none, is not accepted.
+    user = make_user(email="nora@example.test")
+
+    assert _me(str(AccessToken.for_user(user))) == 200
+    assert _me(_forged(user, aud=audience)) == 401
+
+
+def test_refresh_stops_at_the_absolute_session_lifetime(
+    api_client: APIClient, make_user: Callable[..., User], settings: Settings
+) -> None:
+    # Security review F-08 (ASVS 7.3.2): rotation must not extend one login forever.
+    settings.JWT_SESSION_MAX_LIFETIME_HOURS = 48
+    make_user(email="olga@example.test")
+    login_time = timezone.now()
+    tokens = _login(api_client, "olga@example.test")
+
+    for hours in (20, 40):  # each refresh happens before the refresh token expires
+        with time_machine.travel(login_time + timedelta(hours=hours), tick=False):
+            response = api_client.post(REFRESH_URL, {"refresh": tokens["refresh"]}, format="json")
+            assert response.status_code == 200
+            tokens = response.json()
+
+    with time_machine.travel(login_time + timedelta(hours=49), tick=False):
+        response = api_client.post(REFRESH_URL, {"refresh": tokens["refresh"]}, format="json")
+
+    assert response.status_code == 401
+    assert "maximum lifetime" in response.json()["detail"]
+
+
+def test_refresh_tokens_without_a_login_time_are_rejected(
+    api_client: APIClient, make_user: Callable[..., User]
+) -> None:
+    user = make_user(email="pia@example.test")
+    legacy = RefreshToken.for_user(user)  # issued without the auth_time claim
+
+    response = api_client.post(REFRESH_URL, {"refresh": str(legacy)}, format="json")
+
+    assert response.status_code == 401
+
+
+def test_refresh_tokens_cannot_be_used_as_access_tokens(
+    api_client: APIClient, make_user: Callable[..., User]
+) -> None:
+    # ASVS 9.2.2: the token type is checked before the token is accepted.
+    make_user(email="quinn@example.test")
+    tokens = _login(api_client, "quinn@example.test")
+
+    assert _me(tokens["refresh"]) == 401
+    assert _me(tokens["access"]) == 200

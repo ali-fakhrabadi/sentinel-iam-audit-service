@@ -45,3 +45,8 @@ def test_jwt_signing_key_is_independent_of_secret_key() -> None:
 def test_probes_and_metrics_are_exempt_from_https_redirect() -> None:
     assert r"^health/" in settings.SECURE_REDIRECT_EXEMPT
     assert r"^metrics$" in settings.SECURE_REDIRECT_EXEMPT
+
+
+def test_logins_go_through_the_guarded_backend() -> None:
+    assert settings.AUTHENTICATION_BACKENDS == ["apps.accounts.backends.AuditedModelBackend"]
+    assert len(str(settings.SIMPLE_JWT["SIGNING_KEY"])) >= 32

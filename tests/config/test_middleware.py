@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Callable
 
 import pytest
 from rest_framework.test import APIClient
 
+from apps.accounts.models import User
 from config.logging import get_request_id
 from config.middleware import resolve_request_id
 
@@ -65,3 +67,22 @@ def test_probe_requests_are_logged_at_debug(
 
     records = [r for r in caplog.records if r.name == "sentinel.access"]
     assert [r.levelno for r in records] == [logging.DEBUG]
+
+
+@pytest.mark.django_db
+def test_denied_requests_are_logged_with_the_caller(
+    make_user: Callable[..., User],
+    client_for: Callable[[User], APIClient],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # ASVS 16.3.2: failed authorization attempts leave a trace with who, what and where.
+    user = make_user(roles=["auditor"])
+    with caplog.at_level(logging.INFO, logger="sentinel.access"):
+        response = client_for(user).get("/api/v1/accounts/users/", REMOTE_ADDR="198.51.100.20")
+
+    assert response.status_code == 403
+    record = next(r for r in caplog.records if r.name == "sentinel.access")
+    assert record.__dict__["status_code"] == 403
+    assert record.__dict__["user_id"] == str(user.pk)
+    assert record.__dict__["path"] == "/api/v1/accounts/users/"
+    assert record.__dict__["client_ip"] == "198.51.100.20"

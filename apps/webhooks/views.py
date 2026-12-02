@@ -39,7 +39,9 @@ def _with_secret(issued: services.IssuedSecret, *, status_code: int) -> Response
 class WebhookEndpointListCreateView(HumanAPIView):
     required_permissions: ClassVar[_Required] = {
         "GET": (PermissionCode.WEBHOOKS_READ,),
-        "POST": (PermissionCode.WEBHOOKS_MANAGE,),
+        # A webhook receives full audit events, so pointing one at a URL is a way to read
+        # them: whoever creates or redirects an endpoint must also hold audit:read.
+        "POST": (PermissionCode.WEBHOOKS_MANAGE, PermissionCode.AUDIT_READ),
     }
 
     @extend_schema(
@@ -56,7 +58,8 @@ class WebhookEndpointListCreateView(HumanAPIView):
         tags=[TAG],
         summary="Create a webhook endpoint",
         description="The URL must be https on a public address (SSRF protection). The response "
-        "contains the signing secret once.",
+        "contains the signing secret once. Requires webhooks:manage and audit:read, because the "
+        "endpoint will receive audit events.",
         request=WebhookEndpointCreateSerializer,
         responses={
             201: WebhookEndpointWithSecretSerializer,
@@ -73,7 +76,7 @@ class WebhookEndpointListCreateView(HumanAPIView):
 class WebhookEndpointDetailView(HumanAPIView):
     required_permissions: ClassVar[_Required] = {
         "GET": (PermissionCode.WEBHOOKS_READ,),
-        "PATCH": (PermissionCode.WEBHOOKS_MANAGE,),
+        "PATCH": (PermissionCode.WEBHOOKS_MANAGE, PermissionCode.AUDIT_READ),
     }
 
     @extend_schema(

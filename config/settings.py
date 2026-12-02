@@ -14,7 +14,7 @@ from typing import Any
 from corsheaders.defaults import default_headers
 from django.core.exceptions import ImproperlyConfigured
 
-from config.env import env_bool, env_int, env_list, env_required, env_str
+from config.env import env_bool, env_int, env_list, env_required, env_secret, env_str
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -171,6 +171,24 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.ScryptPasswordHasher",
 ]
 
+# Rotation keeps extending refresh tokens; this caps how long one login can last.
+JWT_SESSION_MAX_LIFETIME_HOURS = env_int(
+    "JWT_SESSION_MAX_LIFETIME_HOURS", default=168, minimum=1, maximum=2160
+)
+
+# Wraps ModelBackend with per-account and per-IP failure limits and login audit events,
+# for both the JWT login endpoint and the admin login form (apps/accounts/backends.py).
+AUTHENTICATION_BACKENDS = ["apps.accounts.backends.AuditedModelBackend"]
+LOGIN_FAILURE_WINDOW_SECONDS = env_int(
+    "LOGIN_FAILURE_WINDOW_SECONDS", default=900, minimum=60, maximum=86_400
+)
+LOGIN_FAILURE_LIMIT_PER_ACCOUNT = env_int(
+    "LOGIN_FAILURE_LIMIT_PER_ACCOUNT", default=10, minimum=3, maximum=1000
+)
+LOGIN_FAILURE_LIMIT_PER_IP = env_int(
+    "LOGIN_FAILURE_LIMIT_PER_IP", default=50, minimum=3, maximum=10_000
+)
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
@@ -200,8 +218,15 @@ SIMPLE_JWT = {
     "USER_ID_FIELD": "id",
     "ALGORITHM": "HS256",
     # Separate from SECRET_KEY so each can be rotated independently.
-    "SIGNING_KEY": env_required("JWT_SIGNING_KEY"),
+    # HS256 keys need at least 256 bits; a short key would make tokens forgeable offline.
+    "SIGNING_KEY": env_secret("JWT_SIGNING_KEY", min_length=32),
     "ISSUER": "sentinel-iam-audit-service",
+    # Tokens name this API as their audience; tokens for anything else are rejected.
+    "AUDIENCE": "sentinel-iam-audit-service:api",
+    # Stamp the login time into tokens and stop refreshing after the absolute session
+    # lifetime below (apps/accounts/tokens.py).
+    "TOKEN_OBTAIN_SERIALIZER": "apps.accounts.tokens.SessionTokenObtainPairSerializer",
+    "TOKEN_REFRESH_SERIALIZER": "apps.accounts.tokens.SessionTokenRefreshSerializer",
     "LEEWAY": timedelta(seconds=10),
     "AUTH_HEADER_TYPES": ("Bearer",),
     "USER_ID_CLAIM": "sub",

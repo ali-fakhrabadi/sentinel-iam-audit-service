@@ -209,9 +209,14 @@ type AuditEvent = components["schemas"]["AuditEvent"];
 * **API keys** carry explicit scopes and a mandatory expiry (90 days by default, 365 at most).
   Lookup is by a non-secret prefix, verification in constant time, and every failure returns
   the same message.
-* **Token lifecycle:** 15-minute access tokens, rotating single-use refresh tokens, logout
-  blacklisting, and revocation of all tokens on password change or deactivation.
-* Passwords are hashed with Argon2id; login and password endpoints are rate limited.
+* **Token lifecycle:** 15-minute access tokens, rotating single-use refresh tokens, a 7-day
+  absolute session limit, logout blacklisting, and revocation of all tokens on password
+  change or deactivation. Tokens carry this API as their audience.
+* Passwords are hashed with Argon2id. Login and password endpoints are rate limited per
+  address, and failed logins are also counted per account and per address, for the API and
+  the admin form alike, so a distributed guessing attack on one account stops after 10 tries.
+* Creating or redirecting a webhook requires `audit:read` as well as `webhooks:manage`, since
+  the endpoint receives audit events.
 
 ## Audit events
 
@@ -228,8 +233,9 @@ type AuditEvent = components["schemas"]["AuditEvent"];
 * **Append-only in three layers:** no mutation API, a trigger that rejects changes for every
   role, and revoked privileges for the runtime role. Retention is a separate command run as
   the schema owner: `python manage.py purge_audit_events --older-than-days 365`.
-* Sentinel audits itself: role grants, key issuance and revocation, deactivation, password
-  changes and webhook changes are recorded in the same transaction as the change.
+* Sentinel audits itself: logins (successful, failed and rate-limited), role grants, key
+  issuance and revocation, deactivation, password changes and webhook changes are recorded
+  with the caller's address and user agent, in the same transaction as the change.
 
 ## Webhooks
 
@@ -341,6 +347,8 @@ The most important ones:
 | `DB_STATEMENT_TIMEOUT_MS` | `5000` | Upper bound for any runtime query |
 | `JWT_ACCESS_TOKEN_LIFETIME_MINUTES` | `15` | Access token lifetime |
 | `THROTTLE_RATE_AUTH` / `THROTTLE_RATE_INGEST` | `10/minute` / `1200/minute` | Login and ingestion rate limits |
+| `LOGIN_FAILURE_LIMIT_PER_ACCOUNT` / `LOGIN_FAILURE_LIMIT_PER_IP` | `10` / `50` per `LOGIN_FAILURE_WINDOW_SECONDS` (`900`) | Failed logins before further attempts are refused until the window ends |
+| `JWT_SESSION_MAX_LIFETIME_HOURS` | `168` | Absolute session length; refresh tokens stop working this long after the login |
 | `AUDIT_BULK_MAX_EVENTS` | `500` | Events per bulk request |
 | `AUDIT_OUTBOX_MIN_SEVERITY` | `WARN` | Lowest severity that can trigger webhooks |
 | `WEBHOOK_SECRET_ENCRYPTION_KEYS` | none (required) | Comma-separated Fernet keys; the first encrypts |

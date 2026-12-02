@@ -150,3 +150,29 @@ def test_delivery_history_is_listed_and_filterable(
     assert len(everything["results"]) == 2
     assert [d["event_severity"] for d in succeeded["results"]] == ["CRITICAL"]
     assert client.get(f"{URL}{endpoint.pk}/deliveries/", {"status": "bogus"}).status_code == 400
+
+
+def test_creating_or_redirecting_an_endpoint_requires_audit_read(
+    make_user: MakeUser,
+    make_role: Callable[..., Any],
+    client_for: ClientFor,
+    dns: dict[str, list[str]],
+) -> None:
+    # Security review F-01: an endpoint receives full audit events, so webhooks:manage
+    # alone must not be a way around audit:read.
+    make_role("webhook_operator", ["webhooks:read", "webhooks:manage"])
+    make_role("webhook_admin", ["webhooks:read", "webhooks:manage", "audit:read"])
+    operator = client_for(make_user(roles=["webhook_operator"]))
+    owner = client_for(make_user(roles=["webhook_admin"]))
+    dns["exfil.example.net"] = ["93.184.216.35"]
+
+    assert _create(operator).status_code == 403
+    created = _create(owner)
+    assert created.status_code == 201
+    detail_url = f"{URL}{created.json()['id']}/"
+    redirect = operator.patch(detail_url, {"url": "https://exfil.example.net/in"}, format="json")
+    assert redirect.status_code == 403
+    assert operator.get(detail_url).status_code == 200  # reading the config is still allowed
+    endpoint = WebhookEndpoint.objects.get(pk=created.json()["id"])
+    assert endpoint.url == "https://hooks.example.com/sentinel"
+    assert owner.patch(detail_url, {"is_active": False}, format="json").status_code == 200

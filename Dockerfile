@@ -73,7 +73,7 @@ ENV DJANGO_SETTINGS_MODULE=config.settings
 # WhiteNoise. The placeholder values exist only for this command; real secrets
 # are injected at runtime and never stored in the image.
 RUN DJANGO_SECRET_KEY=build-time-collectstatic-only \
-    JWT_SIGNING_KEY=build-time-collectstatic-only \
+    JWT_SIGNING_KEY=build-time-collectstatic-only-placeholder-key \
     METRICS_AUTH_TOKEN=build-time-collectstatic-only \
     WEBHOOK_SECRET_ENCRYPTION_KEYS=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
     python manage.py collectstatic --noinput

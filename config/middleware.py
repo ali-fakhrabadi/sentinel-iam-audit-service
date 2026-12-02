@@ -13,6 +13,7 @@ from django.http import HttpRequest, HttpResponse
 
 from config.exceptions import problem_response
 from config.logging import request_id_var
+from config.request_context import client_info_from_request, client_info_var
 
 REQUEST_ID_HEADER = "X-Request-ID"
 # Accept caller-supplied IDs only if they are short and contain no characters that
@@ -44,6 +45,7 @@ class RequestContextMiddleware:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         request_id = resolve_request_id(request.headers.get(REQUEST_ID_HEADER))
         token = request_id_var.set(request_id)
+        client_token = client_info_var.set(client_info_from_request(request))
         started = time.perf_counter()
         try:
             response = self.get_response(request)
@@ -51,6 +53,7 @@ class RequestContextMiddleware:
             self._log(request, response, (time.perf_counter() - started) * 1000)
             return response
         finally:
+            client_info_var.reset(client_token)
             request_id_var.reset(token)
 
     @staticmethod
@@ -60,6 +63,7 @@ class RequestContextMiddleware:
             return
         user = getattr(request, "user", None)
         user_id = str(user.pk) if user is not None and user.is_authenticated else None
+        client = client_info_var.get()
         access_logger.log(
             level,
             "%s %s %s",
@@ -71,7 +75,7 @@ class RequestContextMiddleware:
                 "path": request.path,
                 "status_code": response.status_code,
                 "duration_ms": round(duration_ms, 2),
-                "client_ip": request.META.get("REMOTE_ADDR"),
+                "client_ip": client.ip_address if client else request.META.get("REMOTE_ADDR"),
                 "user_agent": request.headers.get("User-Agent", "")[:_MAX_USER_AGENT_LENGTH],
                 "user_id": user_id,
             },

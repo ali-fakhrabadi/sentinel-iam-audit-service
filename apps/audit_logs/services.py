@@ -33,6 +33,7 @@ from apps.accounts.models import ServiceAccount, User
 from apps.audit_logs import metrics
 from apps.audit_logs.models import SEVERITY_RANK, AuditEvent, OutboxMessage, OutboxStatus, Severity
 from config.celery import app as celery_app
+from config.request_context import current_client
 
 logger = logging.getLogger("sentinel.audit")
 
@@ -193,18 +194,26 @@ def record_internal_event(
     resource_id: str | None,
     severity: Severity = Severity.INFO,
     metadata: dict[str, Any] | None = None,
+    actor_verified: bool = True,
 ) -> AuditEvent:
     """Record an action Sentinel itself performed for ``actor`` (IAM, webhook changes).
 
     Call inside the caller's transaction so the change and its audit trail commit
-    together.
+    together. During a request, the client address and user agent are recorded too.
+
+    ``actor_verified=False`` is for events about an account whose owner did not
+    necessarily act, such as a failed login: the account is recorded as the producer
+    (the schema requires one) but ``actor_id`` stays empty.
     """
     now = timezone.now()
+    client = current_client()
     event = AuditEvent.objects.create(
         action=action,
         resource_type=resource_type,
         resource_id=resource_id,
-        actor_id=str(actor.pk),
+        actor_id=str(actor.pk) if actor_verified else None,
+        ip_address=client.ip_address if client else None,
+        user_agent=client.user_agent if client else "",
         severity=severity,
         metadata=metadata or {},
         received_at=now,

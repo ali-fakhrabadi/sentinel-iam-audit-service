@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 
-from config.env import env_bool, env_int, env_list, env_required, env_str
+from config.env import env_bool, env_int, env_list, env_required, env_secret, env_str
 
 VAR = "SENTINEL_TEST_VARIABLE"
 
@@ -87,3 +87,14 @@ def test_env_list_default_is_copied() -> None:
     result = env_list(VAR, default=default)
     result.append("y")
     assert default == ["x"]
+
+
+def test_env_secret_enforces_a_minimum_length(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Security review F-05: a short HS256 key makes JWTs forgeable by offline brute force.
+    with pytest.raises(ImproperlyConfigured, match=VAR):
+        env_secret(VAR, min_length=32)
+    monkeypatch.setenv(VAR, "x" * 31)
+    with pytest.raises(ImproperlyConfigured, match="at least 32 characters"):
+        env_secret(VAR, min_length=32)
+    monkeypatch.setenv(VAR, "x" * 32)
+    assert env_secret(VAR, min_length=32) == "x" * 32

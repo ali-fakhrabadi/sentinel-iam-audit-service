@@ -37,6 +37,16 @@ def env_required(name: str) -> str:
     return value
 
 
+def env_secret(name: str, *, min_length: int) -> str:
+    """A required secret that must be at least ``min_length`` characters long."""
+    value = env_required(name)
+    if len(value) < min_length:
+        raise ImproperlyConfigured(
+            f"Environment variable {name} must be at least {min_length} characters long."
+        )
+    return value
+
+
 def env_bool(name: str, *, default: bool) -> bool:
     """Parse true/false style values (1/0, true/false, yes/no, on/off)."""
     value = _raw(name)

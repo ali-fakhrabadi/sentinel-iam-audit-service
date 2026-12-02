@@ -7,7 +7,8 @@ Webhook URLs are attacker-controlled input. Before every delivery:
 2. the host is resolved, and **every** resolved address must be a public unicast
    address: loopback, private (RFC 1918), CGNAT, link-local (including the cloud
    metadata address 169.254.169.254), multicast, reserved and unspecified ranges are
-   rejected, as are IPv4-mapped IPv6 forms of them;
+   rejected, as are IPv6 forms that carry or translate to them (IPv4-mapped,
+   IPv4-compatible, 6to4, NAT64), Teredo and deprecated site-local addresses;
 3. the HTTP client connects to the exact address that was validated (TLS still
    verifies the hostname through SNI), so a DNS answer that changes between check
    and connect (DNS rebinding) cannot redirect the request;
@@ -61,11 +62,39 @@ class Destination:
         return f"{self.scheme}://{host}{port}{self.path}"
 
 
+# IPv6 ranges that carry or translate to an IPv4 address, checked explicitly instead of
+# relying on the ipaddress tables of the running Python version. NAT64 gateways turn
+# 64:ff9b::a00:1 into a connection to 10.0.0.1.
+_NAT64_PREFIXES = (
+    ipaddress.IPv6Network("64:ff9b::/96"),  # well-known prefix, RFC 6052
+    ipaddress.IPv6Network("64:ff9b:1::/48"),  # local-use prefix, RFC 8215
+)
+_IPV4_COMPATIBLE = ipaddress.IPv6Network("::/96")  # deprecated IPv4-compatible form
+
+
+def _embedded_ipv4(ip: ipaddress.IPv6Address) -> ipaddress.IPv4Address | None:
+    if ip.sixtofour is not None:
+        return ip.sixtofour
+    if any(ip in prefix for prefix in _NAT64_PREFIXES) or ip in _IPV4_COMPATIBLE:
+        return ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+    return None
+
+
+def _is_public(ip: IPAddress) -> bool:
+    return ip.is_global and not ip.is_multicast and not ip.is_reserved and not ip.is_unspecified
+
+
 def is_public_address(address: str) -> bool:
     ip: IPAddress = ipaddress.ip_address(address)
-    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
-        ip = ip.ipv4_mapped
-    return ip.is_global and not ip.is_multicast and not ip.is_reserved and not ip.is_unspecified
+    if isinstance(ip, ipaddress.IPv4Address):
+        return _is_public(ip)
+    if ip.ipv4_mapped is not None:  # ::ffff:a.b.c.d is plain IPv4 on the wire
+        return _is_public(ip.ipv4_mapped)
+    if ip.is_site_local or ip.teredo is not None:  # fec0::/10 and Teredo tunnels
+        return False
+    # Both the IPv6 address and any IPv4 address it carries must be public.
+    embedded = _embedded_ipv4(ip)
+    return _is_public(ip) and (embedded is None or _is_public(embedded))
 
 
 def resolve_host(host: str, port: int) -> list[str]:
