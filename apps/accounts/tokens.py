@@ -1,4 +1,4 @@
-"""JWT serializers that give every login an absolute maximum session lifetime.
+"""JWT serializers: exact password check and an absolute maximum session lifetime.
 
 Refresh tokens rotate: each refresh returns a new refresh token valid for another
 ``JWT_REFRESH_TOKEN_LIFETIME_HOURS``. Without a further limit, a client that keeps
@@ -16,13 +16,24 @@ from typing import Any
 from django.conf import settings
 from django.utils import timezone
 from rest_framework_simplejwt.exceptions import InvalidToken
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
+from rest_framework_simplejwt.serializers import (
+    PasswordField,
+    TokenObtainPairSerializer,
+    TokenRefreshSerializer,
+)
 from rest_framework_simplejwt.tokens import RefreshToken, Token
 
 AUTH_TIME_CLAIM = "auth_time"
 
 
 class SessionTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # SimpleJWT's password field strips surrounding whitespace, but passwords are set
+        # without stripping: a password that starts or ends with a space could never log
+        # in. Verify the password exactly as typed (ASVS 6.2.8).
+        self.fields["password"] = PasswordField(trim_whitespace=False)
+
     @classmethod
     def get_token(cls, user: Any) -> Token:
         token = super().get_token(user)

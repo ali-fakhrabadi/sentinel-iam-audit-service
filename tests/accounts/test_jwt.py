@@ -301,3 +301,18 @@ def test_refresh_tokens_cannot_be_used_as_access_tokens(
 
     assert _me(tokens["refresh"]) == 401
     assert _me(tokens["access"]) == 200
+
+
+def test_passwords_are_verified_exactly_as_typed(
+    api_client: APIClient, make_user: Callable[..., User]
+) -> None:
+    # Security review F-09 (ASVS 6.2.8): the login endpoint used to strip surrounding
+    # whitespace, so a password set with a leading or trailing space could never log in.
+    password = "  correct horse battery staple  "
+    make_user(email="rosa@example.test", password=password)
+
+    assert _login(api_client, "rosa@example.test", password)["access"]
+    stripped = api_client.post(
+        TOKEN_URL, {"email": "rosa@example.test", "password": password.strip()}, format="json"
+    )
+    assert stripped.status_code == 401
