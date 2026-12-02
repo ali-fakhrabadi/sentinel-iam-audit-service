@@ -24,7 +24,7 @@ export DEV_GID := $(shell id -g)
 DEV_RUN := $(COMPOSE) --profile dev run --rm dev
 MANAGE := $(COMPOSE) exec web python manage.py
 
-LOCK_IMAGE := python:3.12.15-slim-trixie
+LOCK_IMAGE := python:3.12.16-slim-trixie
 UV_VERSION := 0.13.5
 UV_COMPILE := /tmp/.local/bin/uv pip compile --quiet --generate-hashes \
 	--python-version 3.12 --python-platform x86_64-unknown-linux-gnu \

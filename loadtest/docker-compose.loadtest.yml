@@ -20,7 +20,7 @@ services:
       WEBHOOK_ALLOW_INSECURE_DESTINATIONS: "true"
 
   webhook-receiver:
-    image: python:3.12.15-slim-trixie
+    image: python:3.12.16-slim-trixie
     command: ["python", "/receiver.py"]
     volumes:
       - ./loadtest/webhook_receiver.py:/receiver.py:ro

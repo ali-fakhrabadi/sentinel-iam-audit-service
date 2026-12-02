@@ -6,7 +6,7 @@
 #   dev      builder + test, lint and type-check tooling (make test / CI parity)
 #   runtime  minimal non-root image served by Gunicorn (default target)
 
-ARG PYTHON_IMAGE=python:3.12.15-slim-trixie
+ARG PYTHON_IMAGE=python:3.12.16-slim-trixie
 
 FROM ${PYTHON_IMAGE} AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -16,6 +16,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DEFAULT_TIMEOUT=30 \
     VIRTUAL_ENV=/opt/venv \
     PATH="/opt/venv/bin:${PATH}"
+# Debian security fixes often land before the next Python image is published;
+# without this the CI image scan fails on OS packages with a fix available.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 
