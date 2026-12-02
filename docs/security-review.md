@@ -16,6 +16,8 @@ with a regression test; the risks I chose to accept are listed with the reason.
 
 ## Summary
 
+![Results by area and the nine fixes](images/security-review.png)
+
 <!-- counts:start -->
 **74 ASVS 5.0 requirements reviewed: 52 pass, 13 fixed, 9 accepted.**
 The fixed requirements come from **9 issues fixed in code** (F-01 to F-09), each with
