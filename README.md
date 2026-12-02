@@ -32,6 +32,11 @@ shippers, CI pipelines, SIEM connectors).
 - **Measured, not claimed:** [k6 benchmarks and query plans](docs/performance.md) and a
   [PostgreSQL case study](docs/postgresql-performance-case-study.md) with `EXPLAIN ANALYZE`
   before and after every tuning step, with the scripts to reproduce them.
+- **Reviewed against OWASP ASVS 5.0:** a [threat model](docs/threat-model.md) (assets, trust
+  boundaries, STRIDE abuse cases) and a [security review](docs/security-review.md) of 74
+  requirements: 52 pass, 13 fixed by 9 code fixes with regression tests, 9 accepted risks with
+  the reason for each. The same work as a reusable
+  [Django audit checklist](docs/django-audit-checklist.md) of 58 checks.
 
 ## Architecture
 
@@ -387,6 +392,13 @@ publishes the image to GHCR from `main`.
 
 ## Security notes and limitations
 
+The [threat model](docs/threat-model.md) and the [ASVS review](docs/security-review.md#accepted-risks)
+list every accepted risk with its reason. The main ones:
+
+* No multi-factor authentication in the API: put human access behind an SSO provider that
+  enforces it.
+* An access token keeps working for up to 15 minutes after logout (refresh tokens are revoked
+  at once).
 * Append-only is enforced by the database, but this is not cryptographic tamper evidence: a
   PostgreSQL superuser can disable triggers. Ship events to WORM storage if you need that.
 * Webhook delivery is at-least-once; receivers must de-duplicate on `X-Sentinel-Event-Id`.
