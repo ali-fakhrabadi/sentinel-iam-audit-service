@@ -18,6 +18,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:${PATH}"
 # Debian security fixes often land before the next Python image is published;
 # without this the CI image scan fails on OS packages with a fix available.
+# CI passes the ISO week as APT_REFRESH, so the cached layer is rebuilt weekly.
+ARG APT_REFRESH=
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
