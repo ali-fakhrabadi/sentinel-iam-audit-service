@@ -70,7 +70,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:16.15-alpine
+        image: postgres:16.16-alpine
         env:
           POSTGRES_DB: sentinel
           POSTGRES_USER: postgres
@@ -83,7 +83,7 @@ jobs:
           --health-timeout 5s
           --health-retries 12
       redis:
-        image: redis:7.4.11-alpine
+        image: redis:7.4.12-alpine
         ports:
           - 6379:6379
         options: >-
