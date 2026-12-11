@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:16.15-alpine
+          image: postgres:16.16-alpine
           env:
             - {name: POSTGRES_DB, value: sentinel}
             - {name: POSTGRES_USER, value: postgres}
@@ -60,7 +60,7 @@ spec:
     spec:
       containers:
         - name: redis
-          image: redis:7.4.11-alpine
+          image: redis:7.4.12-alpine
           args: ["--requirepass", "ci-redis-password", "--save", "", "--appendonly", "no"]
           ports:
             - containerPort: 6379
